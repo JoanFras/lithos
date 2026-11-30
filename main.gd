@@ -5,8 +5,6 @@ const COLS := 10
 const ROWS := 22
 const HID := 2
 const VIS := 20
-const DAS := 150.0
-const ARR := 35.0
 const LOCK := 500.0
 const MAX_RESETS := 15
 const CLEAR_MS := 380.0
@@ -28,7 +26,7 @@ const SHAPES := {
 }
 const TYPES := ["I", "O", "T", "S", "Z", "J", "L"]
 const GRAY := Color("566074")
-# Cada ambiente: nombre, gemas (orden I O T S Z J L), acento, brillo, chispas, motas, música y sonido de fondo.
+# Cada ambiente: nombre, gemas (orden I O T S Z J L), acento, brillo, chispas y motas.
 const THEMES := [
 	{"name": "Nebulosa", "gems": ["38d6ff", "ffd166", "c77dff", "5cf2a5", "ff4f8b", "4d6bff", "ff9f43"],
 		"accent": Color("c9a2ff"), "lit": 1.0, "spark": "star",
@@ -68,11 +66,51 @@ const K_I := {
 }
 const NAMES := {1: "SIMPLE", 2: "DOBLE", 3: "TRIPLE", 4: "¡CUÁDRUPLE!"}
 const GLOWS := {1: Color("7fe3ff"), 2: Color("8affc1"), 3: Color("c69bff"), 4: Color("ffd56b")}
-const HELP := [
-	["← →", "Mover"], ["↓", "Caída suave"], ["↑  X", "Girar"], ["Z", "Girar al revés"],
-	["Espacio", "Caída rápida"], ["C", "Reservar"], ["P", "Pausa"], ["M", "Sonido"],
-	["B", "Cambiar ambiente"], ["F11", "Pantalla completa"],
+# acciones que se pueden reasignar, con su nombre en pantalla
+const REMAP := [
+	["left", "Mover a la izquierda"], ["right", "Mover a la derecha"], ["soft", "Caída suave"],
+	["rot_cw", "Girar"], ["rot_ccw", "Girar al revés"], ["hard", "Caída rápida"],
+	["hold", "Reservar"], ["pause", "Pausa"],
 ]
+const DEFAULT_KEYS := {
+	"left": [KEY_LEFT, KEY_A], "right": [KEY_RIGHT, KEY_D], "soft": [KEY_DOWN, KEY_S],
+	"rot_cw": [KEY_UP, KEY_X, KEY_W], "rot_ccw": [KEY_Z, KEY_CTRL], "hard": [KEY_SPACE],
+	"hold": [KEY_C, KEY_SHIFT], "pause": [KEY_P, KEY_ESCAPE], "start": [KEY_ENTER, KEY_KP_ENTER],
+	"mute": [KEY_M], "bg": [KEY_B], "fullscreen": [KEY_F11],
+}
+const PAD_KEYS := {
+	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "soft": [JOY_BUTTON_DPAD_DOWN],
+	"hard": [JOY_BUTTON_DPAD_UP], "rot_cw": [JOY_BUTTON_A], "rot_ccw": [JOY_BUTTON_B],
+	"hold": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], "pause": [JOY_BUTTON_START], "start": [JOY_BUTTON_START],
+}
+const KEY_GLYPHS := {"Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Space": "Espacio", "Escape": "Esc", "Ctrl": "Ctrl", "Shift": "Shift", "Enter": "Intro"}
+const HELP := [
+	["left right", "Mover"], ["soft", "Caída suave"], ["rot_cw", "Girar"], ["rot_ccw", "Girar al revés"],
+	["hard", "Caída rápida"], ["hold", "Reservar"], ["pause", "Pausa"], ["mute", "Sonido"],
+	["bg", "Cambiar ambiente"], ["fullscreen", "Pantalla completa"],
+]
+const ACH := [
+	["first_line", "Primera línea", "Completa tu primera línea."],
+	["quad", "Cuádruple", "Limpia cuatro líneas de golpe."],
+	["b2b", "Doble impacto", "Encadena dos cuádruples seguidos."],
+	["combo5", "Cadena", "Llega a un combo ×5."],
+	["perfect", "Tabla rasa", "Deja el tablero completamente vacío."],
+	["close", "Por los pelos", "Completa una línea con la pila a tres filas del techo."],
+	["level10", "Velocista", "Alcanza el nivel 10."],
+	["level15", "Supersónico", "Alcanza el nivel 15."],
+	["level20", "Cumbre", "Alcanza el nivel 20."],
+	["lines100", "Centenario", "Haz 100 líneas en una partida."],
+	["score50k", "Cincuenta mil", "Consigue 50.000 puntos en una partida."],
+	["score200k", "Leyenda", "Consigue 200.000 puntos en una partida."],
+	["nohold", "Sin red", "Haz 40 líneas sin usar la reserva."],
+	["tour", "Viajero", "Recorre los cinco ambientes en una misma partida."],
+	["drops", "Martillo", "Haz 500 caídas rápidas en total."],
+	["games", "Constante", "Juega 10 partidas."],
+]
+const DEFAULT_SETTINGS := {
+	"das": 150.0, "arr": 35.0, "music": 0.8, "sfx": 0.9, "ambient": 0.7,
+	"theme": -1, "shake": true, "fullscreen": false,
+}
 
 class Piece:
 	var t: String
@@ -137,7 +175,20 @@ var motes: Array = []
 var trails: Array = []       # [Rect2, edad 0..1, Color]
 var lock_cells: Array = []   # celdas de la última pieza asentada
 var lock_glow := 0.0
+var sparkles: Array = []     # [Vector2, edad 0..1, tamaño]
+var sparkle_t := 0.0
+var sweep_t := 0.0
+var danger := 0.0
+var heart_t := 0.0
 var muted := false
+var run_held := false
+var run_themes := {}
+
+# --- guardado ---
+var settings := {}
+var keys := {}
+var unlocked := {}
+var stats := {"drops": 0, "games": 0}
 
 # --- presentación ---
 var cell := 40.0
@@ -154,6 +205,8 @@ var bg_vp: SubViewport
 var bg_rect: ColorRect
 var bg_tex: TextureRect
 var bg_mat: ShaderMaterial
+var bg_time := 0.0
+var bg_pulse := 0.0
 var scene_a := 0
 var scene_b := 0
 var scene_clock := 0.0
@@ -164,6 +217,14 @@ var panels := {}
 var ui := {}
 var font: SystemFont
 var ov: Control
+var ui_root: Control
+var ui_theme: Theme
+var modal: Control = null
+var modal_closed_at := -1
+var rebinding := ""
+var rebind_btn: Button = null
+var toasts: Array = []
+var toast_busy := false
 var sfx := {}
 var players: Array = []
 var music_p: Array = [null, null, null, null, null]
@@ -174,12 +235,13 @@ var asset_task := -1
 func _ready() -> void:
 	randomize()
 	_self_check()
+	_load_save()
+	_setup_buses()
 	_setup_input()
-	_load_best()
 	font = SystemFont.new()
 	font.font_names = PackedStringArray(["Bahnschrift", "Segoe UI", "Arial"])
 	font.font_weight = 600
-	scene_a = randi() % THEMES.size()
+	scene_a = settings["theme"] if settings["theme"] >= 0 else randi() % THEMES.size()
 	scene_b = scene_a
 	_build_background()
 	_build_env()
@@ -195,6 +257,7 @@ func _ready() -> void:
 	_gems_ready(scene_a, _theme_images(scene_a))
 	_build_ui()
 	_build_overlay()
+	_build_ui_layer()
 	_build_audio()
 	board = _new_board()
 	_demo_stack()
@@ -207,6 +270,7 @@ func _ready() -> void:
 		motes.append(mo)
 	_show_scene_name()
 	_apply_accent(THEMES[scene_a]["accent"])
+	_apply_settings()
 	_show_overlay("menu")
 	# el resto de ambientes (gemas, música y sonido de fondo) se genera en segundo plano
 	asset_task = WorkerThreadPool.add_task(_gen_assets)
@@ -227,6 +291,43 @@ func _self_check() -> void:
 	assert(K_I.size() == 8 and K_JLSTZ.size() == 8, "tablas SRS")
 	for th in THEMES:
 		assert(th["gems"].size() == TYPES.size(), "paleta " + th["name"])
+
+
+# ================= guardado =================
+
+func _load_save() -> void:
+	var cfg := ConfigFile.new()
+	var ok := cfg.load(SAVE_PATH) == OK
+	best = int(cfg.get_value("lithos", "best", 0)) if ok else 0
+	settings = DEFAULT_SETTINGS.duplicate()
+	keys = DEFAULT_KEYS.duplicate(true)
+	if not ok:
+		return
+	for k in DEFAULT_SETTINGS:
+		settings[k] = cfg.get_value("settings", k, DEFAULT_SETTINGS[k])
+	for a in REMAP:
+		var saved = cfg.get_value("keys", a[0], [])
+		if saved is Array and not saved.is_empty():
+			keys[a[0]] = saved
+	for a in ACH:
+		if cfg.get_value("ach", a[0], false):
+			unlocked[a[0]] = true
+	for k in stats:
+		stats[k] = int(cfg.get_value("stats", k, 0))
+
+
+func _save() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("lithos", "best", best)
+	for k in settings:
+		cfg.set_value("settings", k, settings[k])
+	for a in REMAP:
+		cfg.set_value("keys", a[0], keys[a[0]])
+	for id in unlocked:
+		cfg.set_value("ach", id, true)
+	for k in stats:
+		cfg.set_value("stats", k, stats[k])
+	cfg.save(SAVE_PATH)
 
 
 # ================= reglas =================
@@ -299,6 +400,13 @@ func _cells(p: Piece, y: int) -> Array:
 	return out
 
 
+func _top_row() -> int:
+	for r in range(HID, ROWS):
+		if board[r].count("") != COLS:
+			return r
+	return ROWS
+
+
 func _gravity() -> float:
 	return pow(0.8 - (level - 1) * 0.007, level - 1) * 1000.0
 
@@ -345,6 +453,9 @@ func _hard_drop() -> void:
 	score += 2 * d
 	shake = 5.0 + minf(d, 18.0) * 0.25
 	_play("hard")
+	stats["drops"] += 1
+	if stats["drops"] >= 500:
+		_unlock("drops")
 	var col := _piece_color(cur.t)
 	# estela: una columna de luz por cada columna de la pieza, desde donde estaba hasta donde cae
 	var tops := {}
@@ -367,6 +478,7 @@ func _do_hold() -> void:
 	cur = _spawn(hold) if hold != "" else _spawn(_next_type())
 	hold = t
 	can_hold = false
+	run_held = true
 	_play("hold")
 	_reset_piece()
 	if not _fits(cur.m, cur.x, cur.y):
@@ -411,6 +523,8 @@ func _lock() -> void:
 		_spawn_next()
 		return
 	var n := rows.size()
+	if _top_row() <= HID + 2:
+		_unlock("close")
 	combo += 1
 	var gain: int = [0, 100, 300, 500, 800][n] * level
 	var back_to_back := n == 4 and b2b
@@ -436,12 +550,28 @@ func _lock() -> void:
 		for c in COLS:
 			_burst(_cell_center(c, r), _piece_color(board[r][c]), 5 if n < 4 else 8, 1.2 if n < 4 else 1.7)
 	flash = 0.25 * n
+	bg_pulse = 0.18 * n
 	if n == 4:
 		shake = 14.0
 		hitstop = 90.0
 	clearing = true
 	clear_rows = rows
 	clear_t = 0.0
+	# logros de la jugada
+	_unlock("first_line")
+	if n == 4:
+		_unlock("quad")
+	if back_to_back:
+		_unlock("b2b")
+	if combo + 1 >= 5:
+		_unlock("combo5")
+	if lines >= 100:
+		_unlock("lines100")
+	if lines >= 40 and not run_held:
+		_unlock("nohold")
+	for lv in [10, 15, 20]:
+		if level >= lv:
+			_unlock("level%d" % lv)
 
 
 func _finish_clear() -> void:
@@ -454,16 +584,13 @@ func _finish_clear() -> void:
 	board = kept
 	clearing = false
 	clear_rows = []
-	var empty := true
-	for row in board:
-		if row.count("") != COLS:
-			empty = false
-			break
-	if empty:
+	if _top_row() == ROWS:
 		score += 2000 * level
 		_pop("¡TABLERO LIMPIO!", THEMES[scene_a]["accent"], 0.0, -cell * 2.0)
 		_play("level")
+		_unlock("perfect")
 		flash = 1.2
+		bg_pulse = 1.0
 		hitstop = 120.0
 		for i in 40:
 			_burst(board_pos + Vector2(randf() * COLS * cell, randf() * VIS * cell), _piece_color(TYPES[i % 7]), 2, 1.5)
@@ -483,6 +610,8 @@ func _start() -> void:
 	level = 1
 	combo = -1
 	b2b = false
+	run_held = false
+	run_themes = {scene_a: true}
 	parts.clear()
 	trails.clear()
 	lock_cells = []
@@ -492,6 +621,9 @@ func _start() -> void:
 	over_row = -1
 	state = "playing"
 	ov.visible = false
+	stats["games"] += 1
+	if stats["games"] >= 10:
+		_unlock("games")
 	_spawn_next()
 
 
@@ -504,9 +636,7 @@ func _game_over() -> void:
 	var record := score > best
 	if record:
 		best = score
-		var cfg := ConfigFile.new()
-		cfg.set_value("lithos", "best", best)
-		cfg.save(SAVE_PATH)
+	_save()
 	get_tree().create_timer(0.9).timeout.connect(_show_overlay.bind("record" if record else "over"))
 
 
@@ -519,12 +649,6 @@ func _toggle_pause() -> void:
 		ov.visible = false
 	soft = false
 	das_dir = 0
-
-
-func _load_best() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) == OK:
-		best = int(cfg.get_value("lithos", "best", 0))
 
 
 func _demo_stack() -> void:
@@ -540,25 +664,31 @@ func _demo_stack() -> void:
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05) * 1000.0
-	if Input.is_action_just_pressed("mute"):
-		_toggle_sound()
-	if Input.is_action_just_pressed("bg"):
-		_next_scene()
-	if Input.is_action_just_pressed("fullscreen"):
-		var fs := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if fs else DisplayServer.WINDOW_MODE_FULLSCREEN)
-	match state:
-		"menu", "over":
-			if ov.visible and (Input.is_action_just_pressed("start") or Input.is_action_just_pressed("hard")):
-				_start()
-		"paused":
-			if Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("start"):
-				_toggle_pause()
-		"playing":
-			if Input.is_action_just_pressed("pause"):
-				_toggle_pause()
-			else:
-				_play_input()
+	var input_free := modal == null and Engine.get_process_frames() != modal_closed_at
+	if input_free:
+		if Input.is_action_just_pressed("mute"):
+			_toggle_sound()
+		if Input.is_action_just_pressed("bg"):
+			_next_scene()
+			if settings["theme"] >= 0:
+				settings["theme"] = scene_b
+				_save()
+		if Input.is_action_just_pressed("fullscreen"):
+			settings["fullscreen"] = not settings["fullscreen"]
+			_apply_settings()
+			_save()
+		match state:
+			"menu", "over":
+				if ov.visible and (Input.is_action_just_pressed("start") or Input.is_action_just_pressed("hard")):
+					_start()
+			"paused":
+				if Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("start"):
+					_toggle_pause()
+			"playing":
+				if Input.is_action_just_pressed("pause"):
+					_toggle_pause()
+				else:
+					_play_input()
 	# pausa de impacto: un instante congelado tras los golpes grandes
 	if hitstop > 0.0:
 		hitstop -= dt
@@ -566,13 +696,14 @@ func _process(delta: float) -> void:
 		_update(dt)
 	_update_parts(dt)
 	_update_motes(delta)
+	_update_life(delta)
 	_update_background(delta)
 	for tr in trails:
 		tr[1] += dt / 220.0
 	trails = trails.filter(func(tr): return tr[1] < 1.0)
 	lock_glow = maxf(0.0, lock_glow - dt / 160.0)
 	flash = maxf(0.0, flash - dt / 400.0)
-	if shake > 0.3:
+	if shake > 0.3 and settings["shake"]:
 		shake_off = Vector2(randf_range(-0.5, 0.5) * shake, shake * 0.35 + randf_range(-0.25, 0.25) * shake)
 		shake *= 0.85
 	else:
@@ -642,10 +773,11 @@ func _update(dt: float) -> void:
 		return
 	if das_dir != 0:
 		das_t += dt
-		if das_t >= DAS:
+		if das_t >= float(settings["das"]):
 			arr_t += dt
-			while arr_t >= ARR:
-				arr_t -= ARR
+			var arr := maxf(1.0, float(settings["arr"]))
+			while arr_t >= arr:
+				arr_t -= arr
 				if not _move(das_dir):
 					arr_t = 0.0
 					break
@@ -670,6 +802,40 @@ func _update(dt: float) -> void:
 			_lock()
 	else:
 		lock_t = 0.0
+
+
+func _update_life(delta: float) -> void:
+	# peligro: cuanto más cerca del techo, más roja la pantalla y más rápido late el corazón
+	var target := 0.0
+	if state == "playing":
+		target = clampf(float(HID + 7 - _top_row()) / 6.0, 0.0, 1.0)
+	danger = lerpf(danger, target, minf(1.0, delta * 3.0))
+	if state == "playing" and danger > 0.35:
+		heart_t -= delta
+		if heart_t <= 0.0:
+			heart_t = 1.0 - 0.45 * danger
+			_play("heart")
+	# barrido de luz que recorre la pila cada pocos segundos
+	sweep_t += delta
+	if sweep_t > 7.0:
+		sweep_t = 0.0
+	# destellos sueltos sobre gemas asentadas
+	sparkle_t -= delta
+	if sparkle_t <= 0.0:
+		sparkle_t = randf_range(0.15, 0.45)
+		var filled := []
+		for r in range(HID, ROWS):
+			for c in COLS:
+				if board[r][c] != "" and board[r][c] != "X":
+					filled.append(Vector2i(c, r))
+		if not filled.is_empty():
+			var p: Vector2i = filled[randi() % filled.size()]
+			var at := board_pos + Vector2(p.x * cell + randf_range(0.2, 0.8) * cell, (p.y - HID) * cell + randf_range(0.2, 0.6) * cell)
+			sparkles.append([at, 0.0, randf_range(0.18, 0.32) * cell])
+	for sp in sparkles:
+		sp[1] += delta / 0.6
+	sparkles = sparkles.filter(func(sp): return sp[1] < 1.0)
+	bg_pulse = maxf(0.0, bg_pulse - delta * 1.2)
 
 
 func _notification(what: int) -> void:
@@ -792,28 +958,52 @@ func _additive_layer(cb: Callable) -> Node2D:
 
 func _draw_fx() -> void:
 	var o := shake_off
+	var bo := board_pos + o
+	# barrido de luz diagonal sobre la pila
+	if sweep_t < 1.3:
+		var pos := lerpf(-4.0, float(COLS + VIS) + 4.0, sweep_t / 1.3)
+		for r in range(HID, ROWS):
+			for c in COLS:
+				if board[r][c] == "" or board[r][c] == "X":
+					continue
+				var k := 1.0 - absf(float(c + r - HID) - pos) / 2.5
+				if k > 0.0:
+					fx.draw_rect(Rect2(bo + Vector2(c * cell, (r - HID) * cell), Vector2(cell, cell)), Color(1, 1, 1, 0.16 * k))
+	# destellos sueltos: estrella de cuatro puntas
+	for sp in sparkles:
+		var p: Vector2 = sp[0] + o
+		var age: float = sp[1]
+		var sz: float = sp[2] * sin(PI * age)
+		var c := Color(1.6, 1.6, 1.6, 0.9 * sin(PI * age))
+		fx.draw_line(p - Vector2(sz, 0), p + Vector2(sz, 0), c, 1.5)
+		fx.draw_line(p - Vector2(0, sz), p + Vector2(0, sz), c, 1.5)
+		fx.draw_circle(p, sz * 0.18, c)
 	# estelas de caída rápida: degradado de transparente a color
 	for tr in trails:
 		var r: Rect2 = tr[0]
-		var c: Color = tr[2]
+		var tc: Color = tr[2]
 		var age: float = tr[1]
 		var a := (1.0 - age) * 0.55
-		var hot := Color(c.r * 1.8, c.g * 1.8, c.b * 1.8, a)
+		var hot := Color(tc.r * 1.8, tc.g * 1.8, tc.b * 1.8, a)
 		var w := r.size.x * (0.9 - 0.5 * age)
 		var x := r.position.x + (r.size.x - w) / 2.0 + o.x
 		fx.draw_polygon(PackedVector2Array([Vector2(x, r.position.y + o.y), Vector2(x + w, r.position.y + o.y), Vector2(x + w, r.end.y + o.y), Vector2(x, r.end.y + o.y)]),
-			PackedColorArray([Color(c, 0.0), Color(c, 0.0), hot, hot]))
+			PackedColorArray([Color(tc, 0.0), Color(tc, 0.0), hot, hot]))
 	# destello al asentar la pieza
 	if lock_glow > 0.0:
 		for c in lock_cells:
 			if c.y >= HID:
-				fx.draw_rect(Rect2(board_pos + o + Vector2(c.x * cell, (c.y - HID) * cell), Vector2(cell, cell)), Color(1, 1, 1, 0.35 * lock_glow))
+				fx.draw_rect(Rect2(bo + Vector2(c.x * cell, (c.y - HID) * cell), Vector2(cell, cell)), Color(1, 1, 1, 0.35 * lock_glow))
 	if flash > 0.0:
 		var ac: Color = THEMES[scene_a]["accent"]
-		fx.draw_rect(Rect2(board_pos + o, Vector2(COLS * cell, VIS * cell)), Color(ac, minf(0.35, flash * 0.3)))
+		fx.draw_rect(Rect2(bo, Vector2(COLS * cell, VIS * cell)), Color(ac, minf(0.35, flash * 0.3)))
+	# borde del pozo que late en rojo cuando hay peligro
+	if danger > 0.05:
+		var beat := 0.55 + 0.45 * sin(Time.get_ticks_msec() / 1000.0 * TAU * (1.0 + danger))
+		fx.draw_rect(Rect2(bo - Vector2(4, 4), Vector2(COLS * cell + 8, VIS * cell + 8)), Color(2.0, 0.25, 0.3, danger * beat * 0.8), false, 3.0)
 	for p: Part in parts:
-		var c: Color = p.col
-		var hc := Color(c.r * 2.0, c.g * 2.0, c.b * 2.0, maxf(0.0, p.life))
+		var pc: Color = p.col
+		var hc := Color(pc.r * 2.0, pc.g * 2.0, pc.b * 2.0, maxf(0.0, p.life))
 		match p.shape:
 			"ring": fx.draw_arc(p.pos, p.rad, 0.0, TAU, 14, hc, 1.4)
 			"streak": fx.draw_line(p.pos, p.pos - p.vel * 2.5, hc, 1.6)
@@ -873,7 +1063,7 @@ func _respawn_mote(mo: Mote) -> void:
 	var sz: Vector2 = md["size"]
 	var vel: Vector2 = md["vel"]
 	mo.pos = Vector2(randf() * vs.x, randf() * vs.y)
-	mo.vel = vel * randf_range(0.6, 1.4)
+	mo.vel = vel * randf_range(0.6, 1.4) * (1.0 + (level - 1) * 0.03)
 	mo.size = randf_range(sz.x, sz.y)
 	mo.dur = randf_range(3.0, 7.0)
 	mo.prog = 0.0
@@ -1051,9 +1241,26 @@ func _build_ui() -> void:
 	ui["help_k"] = []
 	ui["help_v"] = []
 	for row in HELP:
-		ui["help_k"].append(_label(row[0], 15, Color.WHITE))
+		ui["help_k"].append(_label("", 15, Color.WHITE))
 		ui["help_v"].append(_label(row[1], 15, Color(0.8, 0.84, 0.92)))
 	ui["scene"] = _label("", 13, Color(0.85, 0.9, 1.0))
+	_refresh_help()
+
+
+func _key_name(action: String) -> String:
+	for e in InputMap.action_get_events(action):
+		if e is InputEventKey:
+			var n := OS.get_keycode_string(e.physical_keycode)
+			return KEY_GLYPHS.get(n, n)
+	return "—"
+
+
+func _refresh_help() -> void:
+	for i in HELP.size():
+		var names := []
+		for a in String(HELP[i][0]).split(" "):
+			names.append(_key_name(a))
+		ui["help_k"][i].text = " ".join(names)
 
 
 func _apply_accent(c: Color) -> void:
@@ -1064,6 +1271,43 @@ func _apply_accent(c: Color) -> void:
 	ui["brand"].label_settings.font_color = Color(c.r * 0.4 + 0.8, c.g * 0.4 + 0.8, c.b * 0.4 + 0.8)
 	var sb: StyleBoxFlat = ui["ov_btn"].get_theme_stylebox("normal")
 	sb.bg_color = c.lerp(Color.WHITE, 0.15)
+	if ui_theme:
+		(ui_theme.get_stylebox("grabber_area", "HSlider") as StyleBoxFlat).bg_color = c
+		(ui_theme.get_stylebox("grabber_area_highlight", "HSlider") as StyleBoxFlat).bg_color = c.lightened(0.2)
+		ui_theme.set_color("font_color", "TitleLabel", c.lerp(Color.WHITE, 0.2))
+
+
+func _button(text: String, primary: bool) -> Button:
+	var btn := Button.new()
+	btn.text = text
+	var sb := StyleBoxFlat.new()
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	var sbh := StyleBoxFlat.new()
+	sbh.set_corner_radius_all(10)
+	if primary:
+		sb.bg_color = Color("5fd4f5")
+		sbh.bg_color = Color(1, 1, 1, 0.92)
+	else:
+		sb.bg_color = Color(1, 1, 1, 0.08)
+		sb.set_border_width_all(1)
+		sb.border_color = Color(1, 1, 1, 0.25)
+		sbh.bg_color = Color(1, 1, 1, 0.18)
+		sbh.set_border_width_all(1)
+		sbh.border_color = Color(1, 1, 1, 0.4)
+	btn.add_theme_stylebox_override("normal", sb)
+	btn.add_theme_stylebox_override("hover", sbh)
+	btn.add_theme_stylebox_override("pressed", sb)
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	btn.add_theme_font_override("font", font)
+	btn.add_theme_font_size_override("font_size", 20 if primary else 15)
+	var fc := Color("04121a") if primary else Color(0.92, 0.95, 1.0)
+	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
+		btn.add_theme_color_override(k, fc)
+	btn.custom_minimum_size = Vector2(210, 54) if primary else Vector2(0, 40)
+	btn.focus_mode = Control.FOCUS_NONE
+	return btn
 
 
 func _build_overlay() -> void:
@@ -1084,27 +1328,21 @@ func _build_overlay() -> void:
 	ui["ov_title"] = _label("", 64, Color(1.15, 1.3, 1.6), box)
 	ui["ov_text"] = _label("", 18, Color(0.8, 0.84, 0.92), box)
 	ui["ov_score"] = _label("", 44, Color.WHITE, box)
-	var btn := Button.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("5fd4f5")
-	sb.set_corner_radius_all(10)
-	var sbh := StyleBoxFlat.new()
-	sbh.bg_color = Color(1, 1, 1, 0.92)
-	sbh.set_corner_radius_all(10)
-	btn.add_theme_stylebox_override("normal", sb)
-	btn.add_theme_stylebox_override("hover", sbh)
-	btn.add_theme_stylebox_override("pressed", sb)
-	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	btn.add_theme_font_override("font", font)
-	btn.add_theme_font_size_override("font_size", 20)
-	for k in ["font_color", "font_hover_color", "font_pressed_color"]:
-		btn.add_theme_color_override(k, Color("04121a"))
-	btn.custom_minimum_size = Vector2(210, 54)
+	var btn := _button("", true)
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	btn.focus_mode = Control.FOCUS_NONE
 	btn.pressed.connect(func(): _toggle_pause() if state == "paused" else _start())
 	box.add_child(btn)
 	ui["ov_btn"] = btn
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	box.add_child(row)
+	var b_set := _button("AJUSTES", false)
+	b_set.pressed.connect(_open_settings)
+	row.add_child(b_set)
+	var b_ach := _button("LOGROS", false)
+	b_ach.pressed.connect(_open_achievements)
+	row.add_child(b_ach)
 	ui["ov_hint"] = _label("", 14, Color(0.6, 0.66, 0.76), box)
 	for k in ["ov_eyebrow", "ov_title", "ov_text", "ov_score", "ov_hint"]:
 		ui[k].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1114,7 +1352,7 @@ func _build_overlay() -> void:
 func _show_overlay(mode: String) -> void:
 	var t: Array = {
 		"menu": ["PUZZLE DE GEMAS", "LITHOS", "Encaja las gemas que caen, completa líneas y aguanta la velocidad.", "JUGAR", "o pulsa Intro"],
-		"paused": ["EN PAUSA", "PAUSA", "Respira. El pozo te espera.", "CONTINUAR", "o pulsa P"],
+		"paused": ["EN PAUSA", "PAUSA", "Respira. El pozo te espera.", "CONTINUAR", "o pulsa " + _key_name("pause")],
 		"over": ["FIN DE LA PARTIDA", "GAME OVER", "Líneas: %d  ·  Nivel %d" % [lines, level], "REINTENTAR", "o pulsa Intro"],
 		"record": ["¡NUEVO RÉCORD!", "RÉCORD", "Líneas: %d  ·  Nivel %d" % [lines, level], "OTRA VEZ", "o pulsa Intro"],
 	}[mode]
@@ -1166,6 +1404,11 @@ func _update_hud(delta: float) -> void:
 		bumped_at = score
 		sv.scale = Vector2(1.18, 1.18)
 		create_tween().tween_property(sv, "scale", Vector2.ONE, 0.25).set_ease(Tween.EASE_OUT)
+	if state == "playing":
+		if score >= 50000:
+			_unlock("score50k")
+		if score >= 200000:
+			_unlock("score200k")
 	var vals := [_fmt(int(shown_score)), str(level), str(lines), _fmt(maxi(best, score))]
 	for i in 4:
 		if ui["stat_v"][i].text != vals[i]:
@@ -1219,10 +1462,12 @@ func _layout() -> void:
 	bg_mat.set_shader_parameter("res", Vector2(bg_vp.size))
 
 
-func _next_scene() -> void:
+func _next_scene(target := -1) -> void:
 	if fading:
 		return
-	scene_b = (scene_a + 1) % THEMES.size()
+	scene_b = target if target >= 0 else (scene_a + 1) % THEMES.size()
+	if scene_b == scene_a:
+		return
 	if gem_tex[scene_b].is_empty():  # aún no ha llegado del hilo: generarlas ya
 		_gems_ready(scene_b, _theme_images(scene_b))
 	fading = true
@@ -1230,7 +1475,7 @@ func _next_scene() -> void:
 	_show_scene_name()
 	var from: Color = THEMES[scene_a]["accent"]
 	var to: Color = THEMES[scene_b]["accent"]
-	create_tween().tween_method(func(c: Color): _apply_accent(c), from, to, FADE_SECS)
+	create_tween().tween_method(_apply_accent, from, to, FADE_SECS)
 
 
 func _show_scene_name() -> void:
@@ -1244,7 +1489,7 @@ func _show_scene_name() -> void:
 
 func _update_background(delta: float) -> void:
 	scene_clock += delta
-	if not fading and scene_clock > SCENE_SECS:
+	if settings["theme"] < 0 and not fading and scene_clock > SCENE_SECS:
 		_next_scene()
 	bg_mix = 0.0
 	if fading:
@@ -1255,6 +1500,15 @@ func _update_background(delta: float) -> void:
 			fading = false
 			bg_mix = 0.0
 			scene_clock = 0.0
+			if state == "playing":
+				run_themes[scene_a] = true
+				if run_themes.size() >= THEMES.size():
+					_unlock("tour")
+	# el fondo se acelera con el nivel
+	bg_time += delta * (1.0 + (level - 1) * 0.06 if state == "playing" else 1.0)
+	bg_mat.set_shader_parameter("T", fmod(bg_time, 3600.0))
+	bg_mat.set_shader_parameter("pulse", bg_pulse)
+	bg_mat.set_shader_parameter("danger", danger)
 	bg_mat.set_shader_parameter("scene_a", float(scene_a))
 	bg_mat.set_shader_parameter("scene_b", float(scene_b))
 	bg_mat.set_shader_parameter("mix_t", bg_mix)
@@ -1271,34 +1525,405 @@ func _update_background(delta: float) -> void:
 			amb_p[i].volume_db = linear_to_db(maxf(g, 0.0001)) - 13.0
 
 
+# ================= menús: ajustes y logros =================
+
+func _build_ui_layer() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	ui_root = Control.new()
+	ui_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(ui_root)
+	ui_theme = Theme.new()
+	ui_theme.default_font = font
+	ui_theme.default_font_size = 16
+	ui_theme.set_color("font_color", "Label", Color(0.88, 0.91, 0.98))
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(0.05, 0.07, 0.12, 0.94)
+	panel.set_corner_radius_all(16)
+	panel.set_border_width_all(1)
+	panel.border_color = Color(1, 1, 1, 0.14)
+	panel.set_content_margin_all(28)
+	panel.shadow_color = Color(0, 0, 0, 0.5)
+	panel.shadow_size = 30
+	ui_theme.set_stylebox("panel", "PanelContainer", panel)
+	var card := StyleBoxFlat.new()
+	card.bg_color = Color(1, 1, 1, 0.05)
+	card.set_corner_radius_all(10)
+	card.set_content_margin_all(12)
+	ui_theme.set_stylebox("panel", "Card", card)
+	ui_theme.set_type_variation("Card", "PanelContainer")
+	ui_theme.set_type_variation("TitleLabel", "Label")
+	ui_theme.set_font_size("font_size", "TitleLabel", 26)
+	ui_theme.set_type_variation("SectionLabel", "Label")
+	ui_theme.set_font_size("font_size", "SectionLabel", 12)
+	ui_theme.set_color("font_color", "SectionLabel", Color(0.6, 0.66, 0.78))
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(1, 1, 1, 0.12)
+	track.set_corner_radius_all(3)
+	track.content_margin_top = 3
+	track.content_margin_bottom = 3
+	ui_theme.set_stylebox("slider", "HSlider", track)
+	for k in ["grabber_area", "grabber_area_highlight"]:
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color("7fe3ff")
+		fill.set_corner_radius_all(3)
+		fill.content_margin_top = 3
+		fill.content_margin_bottom = 3
+		ui_theme.set_stylebox(k, "HSlider", fill)
+	var btn := StyleBoxFlat.new()
+	btn.bg_color = Color(1, 1, 1, 0.08)
+	btn.set_corner_radius_all(8)
+	btn.set_border_width_all(1)
+	btn.border_color = Color(1, 1, 1, 0.2)
+	btn.content_margin_left = 12
+	btn.content_margin_right = 12
+	btn.content_margin_top = 6
+	btn.content_margin_bottom = 6
+	var btnh: StyleBoxFlat = btn.duplicate()
+	btnh.bg_color = Color(1, 1, 1, 0.18)
+	for k in ["normal", "pressed", "focus"]:
+		ui_theme.set_stylebox(k, "Button", btn)
+		ui_theme.set_stylebox(k, "OptionButton", btn)
+	ui_theme.set_stylebox("hover", "Button", btnh)
+	ui_theme.set_stylebox("hover", "OptionButton", btnh)
+	ui_theme.set_color("font_color", "Button", Color(0.94, 0.96, 1.0))
+	ui_theme.set_color("font_hover_color", "Button", Color.WHITE)
+	var pm := StyleBoxFlat.new()
+	pm.bg_color = Color(0.07, 0.09, 0.15, 0.98)
+	pm.set_corner_radius_all(8)
+	pm.set_content_margin_all(6)
+	ui_theme.set_stylebox("panel", "PopupMenu", pm)
+	ui_root.theme = ui_theme
+
+
+func _open_modal(title: String) -> VBoxContainer:
+	_close_modal(false)
+	modal = Control.new()
+	modal.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui_root.add_child(modal)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	modal.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	modal.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(720, 0)
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	var head := HBoxContainer.new()
+	box.add_child(head)
+	var tl := Label.new()
+	tl.text = title
+	tl.theme_type_variation = "TitleLabel"
+	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(tl)
+	ui["modal_title"] = tl
+	var close := Button.new()
+	close.text = "CERRAR  (Esc)"
+	close.focus_mode = Control.FOCUS_NONE
+	close.pressed.connect(_close_modal)
+	head.add_child(close)
+	modal.modulate.a = 0.0
+	create_tween().tween_property(modal, "modulate:a", 1.0, 0.15)
+	return box
+
+
+func _close_modal(save := true) -> void:
+	if modal == null:
+		return
+	modal.queue_free()
+	modal = null
+	rebinding = ""
+	modal_closed_at = Engine.get_process_frames()
+	if save:
+		_save()
+
+
+func _section(box: VBoxContainer, text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.theme_type_variation = "SectionLabel"
+	box.add_child(l)
+
+
+func _row(parent: Control, text: String) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	var l := Label.new()
+	l.text = text
+	l.custom_minimum_size.x = 240
+	h.add_child(l)
+	parent.add_child(h)
+	return h
+
+
+func _slider(parent: Control, text: String, key: String, lo: float, hi: float, step: float, fmt: Callable) -> void:
+	var h := _row(parent, text)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.value = settings[key]
+	s.custom_minimum_size.x = 240
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.focus_mode = Control.FOCUS_NONE
+	h.add_child(s)
+	var v := Label.new()
+	v.text = fmt.call(s.value)
+	h.add_child(v)
+	s.value_changed.connect(func(x: float):
+		settings[key] = x
+		v.text = fmt.call(x)
+		_apply_settings())
+
+
+func _toggle(parent: Control, text: String, key: String) -> void:
+	var h := _row(parent, text)
+	var c := CheckButton.new()
+	c.button_pressed = settings[key]
+	c.focus_mode = Control.FOCUS_NONE
+	c.toggled.connect(func(on: bool):
+		settings[key] = on
+		_apply_settings())
+	h.add_child(c)
+
+
+func _open_settings() -> void:
+	var box := _open_modal("AJUSTES")
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 36)
+	box.add_child(cols)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 10)
+	cols.add_child(left)
+	var pct := func(x: float) -> String: return "%d %%" % roundi(x * 100.0)
+	var ms := func(x: float) -> String: return "%d ms" % roundi(x)
+	_section(left, "SONIDO")
+	_slider(left, "Música", "music", 0.0, 1.0, 0.05, pct)
+	_slider(left, "Efectos", "sfx", 0.0, 1.0, 0.05, pct)
+	_slider(left, "Sonido de ambiente", "ambient", 0.0, 1.0, 0.05, pct)
+	_section(left, "CONTROL")
+	_slider(left, "Retardo al mantener (DAS)", "das", 60.0, 300.0, 5.0, ms)
+	_slider(left, "Velocidad de repetición (ARR)", "arr", 0.0, 80.0, 1.0, ms)
+	_section(left, "PANTALLA")
+	var h := _row(left, "Ambiente")
+	var opt := OptionButton.new()
+	opt.focus_mode = Control.FOCUS_NONE
+	opt.add_item("Automático (cambia cada 40 s)", 0)
+	for i in THEMES.size():
+		opt.add_item(THEMES[i]["name"], i + 1)
+	opt.selected = int(settings["theme"]) + 1
+	opt.get_popup().theme = ui_theme
+	opt.item_selected.connect(func(idx: int):
+		settings["theme"] = idx - 1
+		_apply_settings())
+	h.add_child(opt)
+	_toggle(left, "Vibración de pantalla", "shake")
+	_toggle(left, "Pantalla completa", "fullscreen")
+
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 8)
+	cols.add_child(right)
+	_section(right, "TECLAS  ·  pulsa una para cambiarla")
+	for a in REMAP:
+		var r := HBoxContainer.new()
+		var l := Label.new()
+		l.text = a[1]
+		l.custom_minimum_size.x = 190
+		r.add_child(l)
+		var b := Button.new()
+		b.text = _key_name(a[0])
+		b.custom_minimum_size.x = 120
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func():
+			if rebind_btn and is_instance_valid(rebind_btn):
+				rebind_btn.text = _key_name(rebinding)
+			rebinding = a[0]
+			rebind_btn = b
+			b.text = "Pulsa una tecla…")
+		r.add_child(b)
+		right.add_child(r)
+	var reset := Button.new()
+	reset.text = "Restablecer teclas"
+	reset.focus_mode = Control.FOCUS_NONE
+	reset.pressed.connect(func():
+		keys = DEFAULT_KEYS.duplicate(true)
+		_setup_input()
+		_refresh_help()
+		_open_settings())
+	right.add_child(reset)
+
+
+func _input(event: InputEvent) -> void:
+	if modal == null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if rebinding != "":
+			if event.physical_keycode != KEY_ESCAPE:
+				# la tecla se quita de cualquier otra acción para que no haya dos con la misma
+				for a in REMAP:
+					keys[a[0]] = keys[a[0]].filter(func(k): return k != event.physical_keycode)
+				keys[rebinding] = [event.physical_keycode]
+				_setup_input()
+				_refresh_help()
+			if is_instance_valid(rebind_btn):
+				rebind_btn.text = _key_name(rebinding)
+			rebinding = ""
+			get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_ESCAPE:
+			_close_modal()
+			get_viewport().set_input_as_handled()
+
+
+func _open_achievements() -> void:
+	var box := _open_modal("LOGROS  ·  %d / %d" % [unlocked.size(), ACH.size()])
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	box.add_child(grid)
+	for a in ACH:
+		var got: bool = unlocked.has(a[0])
+		var card := PanelContainer.new()
+		card.theme_type_variation = "Card"
+		card.custom_minimum_size = Vector2(320, 0)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		card.add_child(h)
+		var star := Label.new()
+		star.text = "★" if got else "☆"
+		star.add_theme_font_size_override("font_size", 26)
+		star.add_theme_color_override("font_color", THEMES[scene_a]["accent"] if got else Color(0.4, 0.44, 0.52))
+		h.add_child(star)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		h.add_child(v)
+		var n := Label.new()
+		n.text = a[1]
+		v.add_child(n)
+		var d := Label.new()
+		d.text = a[2]
+		d.add_theme_font_size_override("font_size", 13)
+		d.add_theme_color_override("font_color", Color(0.62, 0.67, 0.78))
+		v.add_child(d)
+		if not got:
+			card.modulate = Color(1, 1, 1, 0.55)
+		grid.add_child(card)
+
+
+func _unlock(id: String) -> void:
+	if unlocked.has(id):
+		return
+	unlocked[id] = true
+	_save()
+	for a in ACH:
+		if a[0] == id:
+			toasts.append(a)
+	_next_toast()
+
+
+func _next_toast() -> void:
+	if toast_busy or toasts.is_empty():
+		return
+	toast_busy = true
+	var a: Array = toasts.pop_front()
+	_play("achievement")
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	var ac: Color = THEMES[scene_a]["accent"]
+	sb.bg_color = Color(0.05, 0.07, 0.12, 0.95)
+	sb.set_corner_radius_all(12)
+	sb.set_border_width_all(1)
+	sb.border_color = Color(ac, 0.7)
+	sb.set_content_margin_all(14)
+	sb.shadow_color = Color(ac, 0.35)
+	sb.shadow_size = 18
+	panel.add_theme_stylebox_override("panel", sb)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	panel.add_child(h)
+	var star := Label.new()
+	star.text = "★"
+	star.add_theme_font_size_override("font_size", 30)
+	star.add_theme_color_override("font_color", ac)
+	h.add_child(star)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	h.add_child(v)
+	var k := Label.new()
+	k.text = "LOGRO DESBLOQUEADO"
+	k.add_theme_font_size_override("font_size", 11)
+	k.add_theme_color_override("font_color", ac)
+	v.add_child(k)
+	var n := Label.new()
+	n.text = a[1]
+	n.add_theme_font_size_override("font_size", 19)
+	v.add_child(n)
+	var d := Label.new()
+	d.text = a[2]
+	d.add_theme_font_size_override("font_size", 12)
+	d.add_theme_color_override("font_color", Color(0.65, 0.7, 0.8))
+	v.add_child(d)
+	ui_root.add_child(panel)
+	await get_tree().process_frame
+	var vs := get_viewport_rect().size
+	panel.position = Vector2(vs.x + 10, 24.0)
+	var tw := create_tween()
+	tw.tween_property(panel, "position:x", vs.x - panel.size.x - 24, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(3.2)
+	tw.tween_property(panel, "position:x", vs.x + 10, 0.3).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		panel.queue_free()
+		toast_busy = false
+		_next_toast())
+
+
+func _apply_settings() -> void:
+	for pair in [["Music", "music"], ["SFX", "sfx"], ["Ambient", "ambient"]]:
+		var i := AudioServer.get_bus_index(pair[0])
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(float(settings[pair[1]]), 0.0001)))
+	var mode := DisplayServer.window_get_mode()
+	var is_fs := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	if settings["fullscreen"] != is_fs:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if settings["fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED)
+	var t := int(settings["theme"])
+	if t >= 0 and t != scene_a and not fading:
+		_next_scene(t)
+
+
 # ================= entrada =================
 
 func _setup_input() -> void:
-	var keys := {
-		"left": [KEY_LEFT, KEY_A], "right": [KEY_RIGHT, KEY_D], "soft": [KEY_DOWN, KEY_S],
-		"rot_cw": [KEY_UP, KEY_X, KEY_W], "rot_ccw": [KEY_Z, KEY_CTRL], "hard": [KEY_SPACE],
-		"hold": [KEY_C, KEY_SHIFT], "pause": [KEY_P, KEY_ESCAPE], "start": [KEY_ENTER, KEY_KP_ENTER],
-		"mute": [KEY_M], "bg": [KEY_B], "fullscreen": [KEY_F11],
-	}
-	var pads := {
-		"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT], "soft": [JOY_BUTTON_DPAD_DOWN],
-		"hard": [JOY_BUTTON_DPAD_UP], "rot_cw": [JOY_BUTTON_A], "rot_ccw": [JOY_BUTTON_B],
-		"hold": [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER], "pause": [JOY_BUTTON_START], "start": [JOY_BUTTON_START],
-	}
-	for a in keys:
+	for a in DEFAULT_KEYS:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
+		InputMap.action_erase_events(a)
 		for k in keys[a]:
 			var e := InputEventKey.new()
 			e.physical_keycode = k
 			InputMap.action_add_event(a, e)
-		for b in pads.get(a, []):
+		for b in PAD_KEYS.get(a, []):
 			var j := InputEventJoypadButton.new()
 			j.button_index = b
 			InputMap.action_add_event(a, j)
 
 
 # ================= sonido (sintetizado) =================
+
+func _setup_buses() -> void:
+	for b in ["Music", "SFX", "Ambient"]:
+		if AudioServer.get_bus_index(b) == -1:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, b)
+			AudioServer.set_bus_send(i, "Master")
+
 
 func _tone(buf: PackedFloat32Array, sr: int, f: float, d: float, wave: int, v: float, when: float, slide: float, decay := 2.0) -> void:
 	var start := int(when * sr)
@@ -1350,6 +1975,7 @@ func _synth(notes: Array) -> AudioStreamWAV:
 func _build_audio() -> void:
 	for i in 8:
 		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
 		add_child(p)
 		players.append(p)
 	# [frecuencia, duración, onda(0 seno,1 triángulo,2 cuadrada,3 sierra), volumen, retardo, deslizamiento]
@@ -1358,6 +1984,8 @@ func _build_audio() -> void:
 	sfx["lock"] = _synth([[150, 0.1, 0, 0.35, 0, 80]])
 	sfx["hard"] = _synth([[95, 0.2, 0, 0.6, 0, 42], [2400, 0.04, 2, 0.04, 0, 0]])
 	sfx["hold"] = _synth([[440, 0.09, 0, 0.2, 0, 660]])
+	sfx["heart"] = _synth([[62, 0.13, 0, 0.55, 0, 40], [56, 0.15, 0, 0.4, 0.17, 36]])
+	sfx["achievement"] = _synth([[784, 0.15, 1, 0.15, 0, 0], [988, 0.15, 1, 0.15, 0.08, 0], [1175, 0.15, 1, 0.15, 0.16, 0], [1568, 0.5, 0, 0.13, 0.24, 0]])
 	var chord := [523, 659, 784, 1047]
 	for n in range(1, 5):
 		var notes := []
@@ -1389,14 +2017,14 @@ func _gen_assets() -> void:
 
 
 func _audio_ready(i: int, mbuf: PackedFloat32Array, abuf: PackedFloat32Array) -> void:
-	for pair in [[music_p, mbuf], [amb_p, abuf]]:
+	for spec in [[music_p, mbuf, "Music"], [amb_p, abuf, "Ambient"]]:
 		var p := AudioStreamPlayer.new()
-		p.stream = _wav(pair[1], ASR, true)
+		p.stream = _wav(spec[1], ASR, true)
 		p.volume_db = -80.0
+		p.bus = spec[2]
 		add_child(p)
 		p.play()
-		p.stream_paused = muted
-		pair[0][i] = p
+		spec[0][i] = p
 
 
 func _normalize(buf: PackedFloat32Array, rms_target: float) -> void:
@@ -1482,8 +2110,6 @@ func _amb_buf(i: int) -> PackedFloat32Array:
 
 
 func _play(name: String, pitch := 1.0) -> void:
-	if muted:
-		return
 	for p in players:
 		if not p.playing:
 			p.stream = sfx[name]
@@ -1497,6 +2123,4 @@ func _play(name: String, pitch := 1.0) -> void:
 
 func _toggle_sound() -> void:
 	muted = not muted
-	for p in music_p + amb_p:
-		if p:
-			p.stream_paused = muted
+	AudioServer.set_bus_mute(0, muted)

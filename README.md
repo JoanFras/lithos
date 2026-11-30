@@ -19,6 +19,9 @@ Puzzle de gemas que caen, hecho con **Godot 4.7**. Encaja las piezas, completa l
   - Ocaso en mar abierto: brasas, tonos cálidos y olas.
   - Abismo marino: burbujas, gemas perladas y profundidad.
   - Ciudad bajo la lluvia: neón, lluvia y música lo-fi.
+- **Vida en pantalla:** el fondo se acelera con el nivel y se ilumina al completar líneas; un barrido de luz recorre la pila y salen destellos sobre las gemas; cuando la pila llega arriba la pantalla se tiñe de rojo, el pozo late y suena un corazón.
+- **16 logros** con aviso al desbloquearlos y pantalla para verlos (botón *Logros* en el menú).
+- **Ajustes** guardados en disco: volumen de música, efectos y ambiente; DAS y ARR; ambiente fijo o automático; vibración de pantalla; pantalla completa; y teclas reasignables.
 - Paneles de cristal esmerilado; todo el sonido se sintetiza al arrancar.
 - Mando compatible (cruceta, A/B para girar, gatillos para reservar, Start para pausa).
 - Récord guardado en disco. Se pausa sola si cambias de ventana.

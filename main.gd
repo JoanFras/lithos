@@ -89,27 +89,89 @@ const HELP := [
 	["hard", "Caída rápida"], ["hold", "Reservar"], ["pause", "Pausa"], ["mute", "Sonido"],
 	["bg", "Cambiar ambiente"], ["fullscreen", "Pantalla completa"],
 ]
+# [id, nombre, descripción, oculto]
 const ACH := [
-	["first_line", "Primera línea", "Completa tu primera línea."],
-	["quad", "Cuádruple", "Limpia cuatro líneas de golpe."],
-	["b2b", "Doble impacto", "Encadena dos cuádruples seguidos."],
-	["combo5", "Cadena", "Llega a un combo ×5."],
-	["perfect", "Tabla rasa", "Deja el tablero completamente vacío."],
-	["close", "Por los pelos", "Completa una línea con la pila a tres filas del techo."],
-	["level10", "Velocista", "Alcanza el nivel 10."],
-	["level15", "Supersónico", "Alcanza el nivel 15."],
-	["level20", "Cumbre", "Alcanza el nivel 20."],
-	["lines100", "Centenario", "Haz 100 líneas en una partida."],
-	["score50k", "Cincuenta mil", "Consigue 50.000 puntos en una partida."],
-	["score200k", "Leyenda", "Consigue 200.000 puntos en una partida."],
-	["nohold", "Sin red", "Haz 40 líneas sin usar la reserva."],
-	["tour", "Viajero", "Recorre los cinco ambientes en una misma partida."],
-	["drops", "Martillo", "Haz 500 caídas rápidas en total."],
-	["games", "Constante", "Juega 10 partidas."],
+	["first_line", "Primera línea", "Completa tu primera línea.", false],
+	["quad", "Cuádruple", "Limpia cuatro líneas de golpe.", false],
+	["b2b", "Doble impacto", "Encadena dos jugadas difíciles seguidas.", false],
+	["tspin", "Giro maestro", "Haz un T-spin que limpie líneas.", false],
+	["tspin3", "Triple giro", "Haz un T-spin triple.", false],
+	["combo5", "Cadena", "Llega a un combo ×5.", false],
+	["perfect", "Tabla rasa", "Deja el tablero completamente vacío.", false],
+	["close", "Por los pelos", "Completa una línea con la pila a tres filas del techo.", false],
+	["level10", "Velocista", "Alcanza el nivel 10.", false],
+	["level15", "Supersónico", "Alcanza el nivel 15.", false],
+	["level20", "Cumbre", "Alcanza el nivel 20.", false],
+	["lines100", "Centenario", "Haz 100 líneas en una partida.", false],
+	["score50k", "Cincuenta mil", "Consigue 50.000 puntos en una partida.", false],
+	["score200k", "Leyenda", "Consigue 200.000 puntos en una partida.", false],
+	["nohold", "Sin red", "Haz 40 líneas sin usar la reserva.", false],
+	["tour", "Viajero", "Recorre los cinco ambientes en una misma partida.", false],
+	["drops", "Martillo", "Haz 500 caídas rápidas en total.", false],
+	["games", "Constante", "Juega 10 partidas.", false],
+	["marathon", "Maratón", "Juega 10 minutos seguidos sin pausar.", true],
+	["night", "Noctámbulo", "Empieza una partida entre la 1 y las 5 de la madrugada.", true],
+	["phoenix", "Fénix", "Sal del peligro rojo y baja la pila hasta la mitad.", true],
+	["patient", "Paciencia", "Haz 40 líneas sin usar la caída rápida.", true],
 ]
 const DEFAULT_SETTINGS := {
 	"das": 150.0, "arr": 35.0, "music": 0.8, "sfx": 0.9, "ambient": 0.7,
-	"theme": -1, "shake": true, "fullscreen": false,
+	"theme": -1, "shake": true, "fullscreen": false, "vibration": true,
+	"ghost": true, "next": 5.0, "reduce": false, "colorblind": false, "lang": "es",
+}
+const TSPIN_PTS := [400, 800, 1200, 1600]       # sin líneas, simple, doble, triple
+const TSPIN_MINI_PTS := [100, 200, 400, 400]
+const TSPIN_NAMES := ["T-SPIN", "T-SPIN SIMPLE", "T-SPIN DOBLE", "T-SPIN TRIPLE"]
+# Textos en inglés; la clave es el texto en español.
+const EN := {
+	"RESERVA": "HOLD", "SIGUIENTES": "NEXT", "CONTROLES": "CONTROLS", "PUNTOS": "SCORE",
+	"NIVEL": "LEVEL", "LÍNEAS": "LINES", "RÉCORD": "BEST", "AMBIENTE": "AMBIENCE",
+	"Mover": "Move", "Caída suave": "Soft drop", "Girar": "Rotate", "Girar al revés": "Rotate back",
+	"Caída rápida": "Hard drop", "Reservar": "Hold", "Pausa": "Pause", "Sonido": "Sound",
+	"Cambiar ambiente": "Change ambience", "Pantalla completa": "Fullscreen",
+	"Mover a la izquierda": "Move left", "Mover a la derecha": "Move right",
+	"Nebulosa": "Nebula", "Aurora boreal": "Northern lights", "Ocaso en mar abierto": "Sunset at sea",
+	"Abismo marino": "Deep sea", "Ciudad bajo la lluvia": "City in the rain",
+	"SIMPLE": "SINGLE", "DOBLE": "DOUBLE", "TRIPLE": "TRIPLE", "¡CUÁDRUPLE!": "QUAD!",
+	"T-SPIN SIMPLE": "T-SPIN SINGLE", "T-SPIN DOBLE": "T-SPIN DOUBLE", "T-SPIN TRIPLE": "T-SPIN TRIPLE",
+	"NIVEL %d": "LEVEL %d", "¡TABLERO LIMPIO!": "ALL CLEAR!",
+	"PUZZLE DE GEMAS": "GEM PUZZLE", "Encaja las gemas que caen, completa líneas y aguanta la velocidad.": "Fit the falling gems, clear lines and keep up with the speed.",
+	"JUGAR": "PLAY", "o pulsa Intro": "or press Enter", "EN PAUSA": "PAUSED", "PAUSA": "PAUSE",
+	"Respira. El pozo te espera.": "Breathe. The well will wait.", "CONTINUAR": "RESUME", "o pulsa %s": "or press %s",
+	"FIN DE LA PARTIDA": "GAME OVER", "REINTENTAR": "RETRY", "¡NUEVO RÉCORD!": "NEW RECORD!", "¡RÉCORD!": "RECORD!",
+	"OTRA VEZ": "AGAIN", "AJUSTES": "SETTINGS", "LOGROS": "ACHIEVEMENTS", "PARTIDAS": "GAMES",
+	"Tiempo": "Time", "piezas/s": "pieces/s", "Combo máx.": "Max combo", "Cuádruples": "Quads",
+	"Líneas": "Lines", "Nivel": "Level", "Tu récord": "Your best", "a %s de tu récord": "%s short of your best",
+	"CERRAR  (Esc)": "CLOSE  (Esc)", "SONIDO": "SOUND", "Música": "Music", "Efectos": "Effects",
+	"Sonido de ambiente": "Ambient sound", "CONTROL": "CONTROL", "Retardo al mantener (DAS)": "Hold delay (DAS)",
+	"Velocidad de repetición (ARR)": "Repeat rate (ARR)", "Vibración del mando": "Controller vibration",
+	"PANTALLA": "DISPLAY", "JUEGO": "GAME", "Ambiente": "Ambience", "Automático (cambia cada 40 s)": "Automatic (every 40 s)",
+	"Vibración de pantalla": "Screen shake", "Pieza fantasma": "Ghost piece", "Piezas siguientes": "Next pieces",
+	"Reducir efectos": "Reduce effects", "Modo daltónico (símbolos)": "Colour-blind mode (symbols)", "Idioma": "Language",
+	"TECLAS  ·  pulsa una para cambiarla": "KEYS  ·  click one to change it", "Pulsa una tecla…": "Press a key…",
+	"Restablecer teclas": "Reset keys", "Espacio": "Space", "Intro": "Enter", "LOGRO DESBLOQUEADO": "ACHIEVEMENT UNLOCKED", "Logro oculto": "Hidden achievement",
+	"Sigue jugando para descubrirlo.": "Keep playing to discover it.", "MEJORES PARTIDAS": "TOP GAMES",
+	"Puntos": "Score", "Fecha": "Date", "Aún no hay partidas.": "No games yet.",
+	"Primera línea": "First line", "Completa tu primera línea.": "Clear your first line.",
+	"Cuádruple": "Quad", "Limpia cuatro líneas de golpe.": "Clear four lines at once.",
+	"Doble impacto": "Double impact", "Encadena dos jugadas difíciles seguidas.": "Chain two difficult clears in a row.",
+	"Giro maestro": "Master spin", "Haz un T-spin que limpie líneas.": "Clear lines with a T-spin.",
+	"Triple giro": "Triple spin", "Haz un T-spin triple.": "Land a T-spin triple.",
+	"Cadena": "Chain", "Llega a un combo ×5.": "Reach a ×5 combo.",
+	"Tabla rasa": "Clean slate", "Deja el tablero completamente vacío.": "Leave the board completely empty.",
+	"Por los pelos": "By a hair", "Completa una línea con la pila a tres filas del techo.": "Clear a line with the stack three rows from the top.",
+	"Velocista": "Sprinter", "Alcanza el nivel 10.": "Reach level 10.", "Supersónico": "Supersonic", "Alcanza el nivel 15.": "Reach level 15.",
+	"Cumbre": "Summit", "Alcanza el nivel 20.": "Reach level 20.", "Centenario": "Centurion", "Haz 100 líneas en una partida.": "Clear 100 lines in one game.",
+	"Cincuenta mil": "Fifty grand", "Consigue 50.000 puntos en una partida.": "Score 50,000 points in one game.",
+	"Leyenda": "Legend", "Consigue 200.000 puntos en una partida.": "Score 200,000 points in one game.",
+	"Sin red": "No safety net", "Haz 40 líneas sin usar la reserva.": "Clear 40 lines without using hold.",
+	"Viajero": "Traveller", "Recorre los cinco ambientes en una misma partida.": "See all five ambiences in one game.",
+	"Martillo": "Hammer", "Haz 500 caídas rápidas en total.": "Make 500 hard drops in total.",
+	"Constante": "Dedicated", "Juega 10 partidas.": "Play 10 games.",
+	"Maratón": "Marathon", "Juega 10 minutos seguidos sin pausar.": "Play 10 minutes straight without pausing.",
+	"Noctámbulo": "Night owl", "Empieza una partida entre la 1 y las 5 de la madrugada.": "Start a game between 1 and 5 a.m.",
+	"Fénix": "Phoenix", "Sal del peligro rojo y baja la pila hasta la mitad.": "Escape the red danger and bring the stack down to half.",
+	"Paciencia": "Patience", "Haz 40 líneas sin usar la caída rápida.": "Clear 40 lines without hard drops.",
 }
 
 class Piece:
@@ -183,12 +245,24 @@ var heart_t := 0.0
 var muted := false
 var run_held := false
 var run_themes := {}
+var run_dropped := false     # usó la caída rápida
+var run_pieces := 0
+var run_time := 0.0          # segundos jugados (sin pausas)
+var run_streak := 0.0        # segundos seguidos sin pausar
+var run_max_combo := 0
+var run_quads := 0
+var run_tspins := 0
+var run_in_danger := false
+var last_rot := false        # la última acción fue un giro (requisito del T-spin)
+var last_kick := 0
+var last_entry := -1         # posición de la última partida en el historial
 
 # --- guardado ---
 var settings := {}
 var keys := {}
 var unlocked := {}
 var stats := {"drops": 0, "games": 0}
+var history: Array = []      # las 10 mejores: {score, lines, level, theme, date}
 
 # --- presentación ---
 var cell := 40.0
@@ -230,6 +304,7 @@ var players: Array = []
 var music_p: Array = [null, null, null, null, null]
 var amb_p: Array = [null, null, null, null, null]
 var asset_task := -1
+var intro_on := false
 
 
 func _ready() -> void:
@@ -272,8 +347,47 @@ func _ready() -> void:
 	_apply_accent(THEMES[scene_a]["accent"])
 	_apply_settings()
 	_show_overlay("menu")
+	_intro()
 	# el resto de ambientes (gemas, música y sonido de fondo) se genera en segundo plano
 	asset_task = WorkerThreadPool.add_task(_gen_assets)
+
+
+func _intro() -> void:
+	# pantalla de marca al arrancar: la gema y el nombre aparecen y se funden con el menú
+	intro_on = true
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+	var bg := ColorRect.new()
+	bg.color = Color(0.02, 0.03, 0.05, 1)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(bg)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 14)
+	center.add_child(v)
+	var icon := TextureRect.new()
+	icon.texture = load("res://icon.png")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(120, 120)
+	v.add_child(icon)
+	var title := _label("LITHOS", 76, Color(0.92, 0.96, 1.0), v)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var sub := _label(_t("PUZZLE DE GEMAS"), 15, THEMES[scene_a]["accent"], v)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	center.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(center, "modulate:a", 1.0, 0.6)
+	tw.tween_interval(0.9)
+	tw.tween_property(center, "modulate:a", 0.0, 0.4)
+	tw.parallel().tween_property(bg, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(func():
+		layer.queue_free()
+		intro_on = false)
 
 
 func _exit_tree() -> void:
@@ -314,11 +428,15 @@ func _load_save() -> void:
 			unlocked[a[0]] = true
 	for k in stats:
 		stats[k] = int(cfg.get_value("stats", k, 0))
+	var h = cfg.get_value("history", "games", [])
+	if h is Array:
+		history = h
 
 
 func _save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("lithos", "best", best)
+	cfg.set_value("history", "games", history)
 	for k in settings:
 		cfg.set_value("settings", k, settings[k])
 	for a in REMAP:
@@ -421,6 +539,7 @@ func _move(dx: int) -> bool:
 	if cur == null or not _fits(cur.m, cur.x + dx, cur.y):
 		return false
 	cur.x += dx
+	last_rot = false
 	_on_moved()
 	return true
 
@@ -431,15 +550,37 @@ func _rotate(d: int) -> void:
 	var nr := (cur.r + d + 4) % 4
 	var m2 := _rot(cur.m, d)
 	var kicks: Array = (K_I if cur.t == "I" else K_JLSTZ)[str(cur.r) + str(nr)]
-	for k in kicks:
+	for ki in kicks.size():
+		var k: Array = kicks[ki]
 		if _fits(m2, cur.x + k[0], cur.y - k[1]):
 			cur.m = m2
 			cur.r = nr
 			cur.x += k[0]
 			cur.y -= k[1]
+			last_rot = true
+			last_kick = ki
 			_on_moved()
 			_play("rotate")
 			return
+
+
+func _tspin_kind() -> int:
+	# regla de las tres esquinas: 0 = no, 1 = mini, 2 = T-spin completo
+	if cur.t != "T" or not last_rot:
+		return 0
+	var corners := [Vector2i(0, 0), Vector2i(2, 0), Vector2i(2, 2), Vector2i(0, 2)]  # sup-izq, sup-der, inf-der, inf-izq
+	var filled := []
+	for c in corners:
+		var bx: int = cur.x + c.x
+		var by: int = cur.y + c.y
+		filled.append(bx < 0 or bx >= COLS or by >= ROWS or (by >= 0 and board[by][bx] != ""))
+	if filled.count(true) < 3:
+		return 0
+	# las dos esquinas del lado al que apunta la T
+	var front: Array = [[0, 1], [1, 2], [2, 3], [3, 0]][cur.r]
+	if (filled[front[0]] and filled[front[1]]) or last_kick == 4:
+		return 2
+	return 1
 
 
 func _hard_drop() -> void:
@@ -453,6 +594,10 @@ func _hard_drop() -> void:
 	score += 2 * d
 	shake = 5.0 + minf(d, 18.0) * 0.25
 	_play("hard")
+	_rumble(0.35, 0.1, 0.08)
+	run_dropped = true
+	if d > 0:
+		last_rot = false
 	stats["drops"] += 1
 	if stats["drops"] >= 500:
 		_unlock("drops")
@@ -502,14 +647,17 @@ func _spawn_next() -> void:
 
 func _lock() -> void:
 	var above := true
+	var spin := _tspin_kind()
 	lock_cells = _cells(cur, cur.y)
 	lock_glow = 1.0
+	run_pieces += 1
 	for c in lock_cells:
 		if c.y >= 0:
 			board[c.y][c.x] = cur.t
 		if c.y >= HID:
 			above = false
 	_play("lock")
+	var spin_at := _cell_center(cur.x + 1, cur.y + 1)
 	cur = null
 	if above:
 		_game_over()
@@ -518,34 +666,61 @@ func _lock() -> void:
 	for r in ROWS:
 		if not board[r].has(""):
 			rows.append(r)
-	if rows.is_empty():
+	var n := rows.size()
+	var accent: Color = THEMES[scene_a]["accent"]
+	if spin > 0:
+		# T-spin: puntos propios, cuenten o no líneas
+		var name: String = TSPIN_NAMES[n] if spin == 2 else ("T-SPIN MINI" if n == 0 else "MINI " + _t(TSPIN_NAMES[n]))
+		_pop(_t(name), Color("d18bff").lerp(accent, 0.3), 0.0, -cell * 1.8)
+		_play("tspin")
+		_rumble(0.4, 0.5, 0.25)
+		for i in 14:
+			_burst(spin_at, Color("d18bff"), 1, 1.4)
+		if n == 0:
+			score += (TSPIN_PTS[0] if spin == 2 else TSPIN_MINI_PTS[0]) * level
+	if n == 0:
 		combo = -1
 		_spawn_next()
 		return
-	var n := rows.size()
 	if _top_row() <= HID + 2:
 		_unlock("close")
 	combo += 1
+	run_max_combo = maxi(run_max_combo, combo + 1)
 	var gain: int = [0, 100, 300, 500, 800][n] * level
-	var back_to_back := n == 4 and b2b
+	if spin == 2:
+		gain = TSPIN_PTS[n] * level
+		run_tspins += 1
+		_unlock("tspin")
+		if n == 3:
+			_unlock("tspin3")
+	elif spin == 1:
+		gain = TSPIN_MINI_PTS[n] * level
+		run_tspins += 1
+	if n == 4:
+		run_quads += 1
+	# jugada difícil: cuádruple o T-spin con líneas; dos seguidas valen ×1,5
+	var difficult := n == 4 or spin > 0
+	var back_to_back := difficult and b2b
 	if back_to_back:
 		gain = int(gain * 1.5)
-	b2b = n == 4
+	b2b = difficult
 	score += gain + (50 * combo * level if combo > 0 else 0)
 	lines += n
 	# cada combo sube el tono: la cadena suena cada vez más alta
 	_play("clear%d" % n, 1.0 + 0.06 * maxi(combo, 0))
-	var accent: Color = THEMES[scene_a]["accent"]
-	_pop(NAMES[n], GLOWS[n].lerp(accent, 0.35), 0.0)
+	if spin == 0:
+		_pop(_t(NAMES[n]), GLOWS[n].lerp(accent, 0.35), 0.0)
 	if back_to_back:
 		_pop("BACK-TO-BACK", accent, 0.15, cell * 0.9)
 	elif combo > 0:
 		_pop("COMBO ×%d" % (combo + 1), Color("ff8fd0").lerp(accent, 0.3), 0.25, cell * 0.9)
+	if n == 4:
+		_rumble(0.6, 0.8, 0.35)
 	var nl := mini(20, 1 + lines / 10)
 	if nl > level:
 		level = nl
 		get_tree().create_timer(0.25).timeout.connect(_play.bind("level"))
-		_pop("NIVEL %d" % level, Color("ffd56b"), 0.5, -cell * 0.9)
+		_pop(_t("NIVEL %d") % level, Color("ffd56b"), 0.5, -cell * 0.9)
 	for r in rows:
 		for c in COLS:
 			_burst(_cell_center(c, r), _piece_color(board[r][c]), 5 if n < 4 else 8, 1.2 if n < 4 else 1.7)
@@ -569,6 +744,8 @@ func _lock() -> void:
 		_unlock("lines100")
 	if lines >= 40 and not run_held:
 		_unlock("nohold")
+	if lines >= 40 and not run_dropped:
+		_unlock("patient")
 	for lv in [10, 15, 20]:
 		if level >= lv:
 			_unlock("level%d" % lv)
@@ -586,7 +763,8 @@ func _finish_clear() -> void:
 	clear_rows = []
 	if _top_row() == ROWS:
 		score += 2000 * level
-		_pop("¡TABLERO LIMPIO!", THEMES[scene_a]["accent"], 0.0, -cell * 2.0)
+		_pop(_t("¡TABLERO LIMPIO!"), THEMES[scene_a]["accent"], 0.0, -cell * 2.0)
+		_rumble(0.7, 0.9, 0.5)
 		_play("level")
 		_unlock("perfect")
 		flash = 1.2
@@ -611,7 +789,20 @@ func _start() -> void:
 	combo = -1
 	b2b = false
 	run_held = false
+	run_dropped = false
+	run_pieces = 0
+	run_time = 0.0
+	run_streak = 0.0
+	run_max_combo = 0
+	run_quads = 0
+	run_tspins = 0
+	run_in_danger = false
+	last_rot = false
+	last_entry = -1
 	run_themes = {scene_a: true}
+	var hour: int = Time.get_datetime_dict_from_system()["hour"]
+	if hour >= 1 and hour < 5:
+		_unlock("night")
 	parts.clear()
 	trails.clear()
 	lock_cells = []
@@ -628,14 +819,26 @@ func _start() -> void:
 
 
 func _game_over() -> void:
+	if state == "over":
+		return
 	state = "over"
 	cur = null
 	over_row = ROWS - 1
 	over_t = 0.0
 	_play("over")
+	_rumble(0.5, 0.6, 0.5)
+	var prev_best := best
 	var record := score > best
 	if record:
 		best = score
+	# historial de las 10 mejores partidas
+	var entry := {"score": score, "lines": lines, "level": level, "theme": scene_a,
+		"date": Time.get_datetime_string_from_system(false, true).substr(0, 16)}
+	history.append(entry)
+	history.sort_custom(func(a, b): return int(a["score"]) > int(b["score"]))
+	history = history.slice(0, 10)
+	last_entry = history.find(entry)
+	ui["prev_best"] = prev_best
 	_save()
 	get_tree().create_timer(0.9).timeout.connect(_show_overlay.bind("record" if record else "over"))
 
@@ -643,6 +846,7 @@ func _game_over() -> void:
 func _toggle_pause() -> void:
 	if state == "playing":
 		state = "paused"
+		run_streak = 0.0
 		_show_overlay("paused")
 	elif state == "paused":
 		state = "playing"
@@ -664,7 +868,7 @@ func _demo_stack() -> void:
 
 func _process(delta: float) -> void:
 	var dt := minf(delta, 0.05) * 1000.0
-	var input_free := modal == null and Engine.get_process_frames() != modal_closed_at
+	var input_free := modal == null and not intro_on and Engine.get_process_frames() != modal_closed_at
 	if input_free:
 		if Input.is_action_just_pressed("mute"):
 			_toggle_sound()
@@ -764,6 +968,10 @@ func _update(dt: float) -> void:
 			over_row -= 1
 	if state != "playing":
 		return
+	run_time += dt / 1000.0
+	run_streak += dt / 1000.0
+	if run_streak >= 600.0:
+		_unlock("marathon")
 	if clearing:
 		clear_t += dt
 		if clear_t >= CLEAR_MS:
@@ -787,6 +995,7 @@ func _update(dt: float) -> void:
 		drop_acc -= g
 		if _fits(cur.m, cur.x, cur.y + 1):
 			cur.y += 1
+			last_rot = false
 			if soft:
 				score += 1
 			if cur.y > lowest:
@@ -810,18 +1019,25 @@ func _update_life(delta: float) -> void:
 	if state == "playing":
 		target = clampf(float(HID + 7 - _top_row()) / 6.0, 0.0, 1.0)
 	danger = lerpf(danger, target, minf(1.0, delta * 3.0))
+	if state == "playing":
+		if danger > 0.8:
+			run_in_danger = true
+		elif run_in_danger and _top_row() >= HID + VIS / 2:
+			_unlock("phoenix")
+			run_in_danger = false
 	if state == "playing" and danger > 0.35:
 		heart_t -= delta
 		if heart_t <= 0.0:
 			heart_t = 1.0 - 0.45 * danger
 			_play("heart")
+			_rumble(0.0, 0.3 * danger, 0.12)
 	# barrido de luz que recorre la pila cada pocos segundos
 	sweep_t += delta
 	if sweep_t > 7.0:
 		sweep_t = 0.0
 	# destellos sueltos sobre gemas asentadas
 	sparkle_t -= delta
-	if sparkle_t <= 0.0:
+	if sparkle_t <= 0.0 and not settings["reduce"]:
 		sparkle_t = randf_range(0.15, 0.45)
 		var filled := []
 		for r in range(HID, ROWS):
@@ -865,6 +1081,32 @@ func _gem(t: String, r: Rect2, mod := Color.WHITE) -> void:
 	if bg_mix > 0.0 and gem_tex[scene_b].has(t):
 		var lb: float = THEMES[scene_b]["lit"]
 		view.draw_texture_rect(gem_tex[scene_b][t], r, false, Color(mod.r * lb, mod.g * lb, mod.b * lb, mod.a * bg_mix))
+	if settings["colorblind"]:
+		_draw_symbol(t, r, mod.a)
+
+
+func _draw_symbol(t: String, r: Rect2, alpha: float) -> void:
+	# una forma distinta por pieza para no depender del color
+	var c := r.get_center()
+	var s := r.size.x * 0.2
+	var col := Color(1, 1, 1, 0.7 * alpha)
+	var sh := Color(0, 0, 0, 0.35 * alpha)
+	var w := maxf(1.5, r.size.x * 0.07)
+	for pass_i in 2:
+		var o := Vector2(1, 1) if pass_i == 0 else Vector2.ZERO
+		var cc := sh if pass_i == 0 else col
+		match t:
+			"I": view.draw_line(c + o - Vector2(s, 0), c + o + Vector2(s, 0), cc, w)
+			"O": view.draw_arc(c + o, s * 0.8, 0.0, TAU, 16, cc, w)
+			"T": view.draw_polyline(PackedVector2Array([c + o + Vector2(0, -s), c + o + Vector2(s, s * 0.8), c + o + Vector2(-s, s * 0.8), c + o + Vector2(0, -s)]), cc, w)
+			"S": view.draw_polyline(PackedVector2Array([c + o + Vector2(0, -s), c + o + Vector2(s, 0), c + o + Vector2(0, s), c + o + Vector2(-s, 0), c + o + Vector2(0, -s)]), cc, w)
+			"Z":
+				view.draw_line(c + o + Vector2(-s, -s), c + o + Vector2(s, s), cc, w)
+				view.draw_line(c + o + Vector2(s, -s), c + o + Vector2(-s, s), cc, w)
+			"J": view.draw_rect(Rect2(c + o - Vector2(s, s) * 0.75, Vector2(s, s) * 1.5), cc, false, w)
+			"L":
+				view.draw_line(c + o + Vector2(0, -s), c + o + Vector2(0, s), cc, w)
+				view.draw_line(c + o + Vector2(-s, 0), c + o + Vector2(s, 0), cc, w)
 
 
 func _draw_view() -> void:
@@ -906,7 +1148,7 @@ func _draw_view() -> void:
 		var gy := cur.y
 		while _fits(cur.m, cur.x, gy + 1):
 			gy += 1
-		for c in _cells(cur, gy):
+		for c in (_cells(cur, gy) if settings["ghost"] else []):
 			if c.y < HID:
 				continue
 			var rr := Rect2(o + Vector2(c.x * s, (c.y - HID) * s), Vector2(s, s))
@@ -922,7 +1164,7 @@ func _draw_view() -> void:
 	if hold != "":
 		_draw_mini(hold, hold_center, mcell, 1.0 if can_hold else 0.35)
 	if state != "menu":
-		for i in mini(5, queue.size()):
+		for i in mini(int(settings["next"]), queue.size()):
 			_draw_mini(queue[i], next_origin + Vector2(0, (i + 0.5) * mcell * 3.0), mcell * (1.0 if i == 0 else 0.85), 1.0 if i == 0 else 0.8)
 
 
@@ -960,7 +1202,7 @@ func _draw_fx() -> void:
 	var o := shake_off
 	var bo := board_pos + o
 	# barrido de luz diagonal sobre la pila
-	if sweep_t < 1.3:
+	if sweep_t < 1.3 and not settings["reduce"]:
 		var pos := lerpf(-4.0, float(COLS + VIS) + 4.0, sweep_t / 1.3)
 		for r in range(HID, ROWS):
 			for c in COLS:
@@ -1013,6 +1255,8 @@ func _draw_fx() -> void:
 func _burst(at: Vector2, col: Color, n: int, sp: float) -> void:
 	var k := cell / 30.0
 	var style: String = THEMES[scene_a]["spark"]
+	if settings["reduce"]:
+		n = ceili(n / 2.0)
 	for i in n:
 		var p := Part.new()
 		var ang := randf() * TAU
@@ -1083,6 +1327,8 @@ func _update_motes(delta: float) -> void:
 
 
 func _draw_amb() -> void:
+	if settings["reduce"]:
+		return
 	for mo: Mote in motes:
 		var md: Dictionary = THEMES[mo.theme]["mote"]
 		var c: Color = md["col"]
@@ -1244,14 +1490,31 @@ func _build_ui() -> void:
 		ui["help_k"].append(_label("", 15, Color.WHITE))
 		ui["help_v"].append(_label(row[1], 15, Color(0.8, 0.84, 0.92)))
 	ui["scene"] = _label("", 13, Color(0.85, 0.9, 1.0))
+	_apply_texts()
+
+
+func _t(s: String) -> String:
+	return EN.get(s, s) if settings.get("lang", "es") == "en" else s
+
+
+func _apply_texts() -> void:
+	ui["lbl_hold"].text = _t("RESERVA")
+	ui["lbl_next"].text = _t("SIGUIENTES")
+	ui["lbl_help"].text = _t("CONTROLES")
+	for i in 4:
+		ui["stat_k"][i].text = _t(["PUNTOS", "NIVEL", "LÍNEAS", "RÉCORD"][i])
+	for i in HELP.size():
+		ui["help_v"][i].text = _t(HELP[i][1])
 	_refresh_help()
+	if ui.has("scene") and ui["scene"].text != "":
+		ui["scene"].text = _t("AMBIENTE") + "  ·  " + _t(THEMES[scene_b]["name"]).to_upper()
 
 
 func _key_name(action: String) -> String:
 	for e in InputMap.action_get_events(action):
 		if e is InputEventKey:
 			var n := OS.get_keycode_string(e.physical_keycode)
-			return KEY_GLYPHS.get(n, n)
+			return _t(KEY_GLYPHS.get(n, n))
 	return "—"
 
 
@@ -1343,6 +1606,10 @@ func _build_overlay() -> void:
 	var b_ach := _button("LOGROS", false)
 	b_ach.pressed.connect(_open_achievements)
 	row.add_child(b_ach)
+	var b_his := _button("PARTIDAS", false)
+	b_his.pressed.connect(_open_history)
+	row.add_child(b_his)
+	ui["ov_small"] = [b_set, b_ach, b_his]
 	ui["ov_hint"] = _label("", 14, Color(0.6, 0.66, 0.76), box)
 	for k in ["ov_eyebrow", "ov_title", "ov_text", "ov_score", "ov_hint"]:
 		ui[k].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1351,19 +1618,37 @@ func _build_overlay() -> void:
 
 func _show_overlay(mode: String) -> void:
 	var t: Array = {
-		"menu": ["PUZZLE DE GEMAS", "LITHOS", "Encaja las gemas que caen, completa líneas y aguanta la velocidad.", "JUGAR", "o pulsa Intro"],
-		"paused": ["EN PAUSA", "PAUSA", "Respira. El pozo te espera.", "CONTINUAR", "o pulsa " + _key_name("pause")],
-		"over": ["FIN DE LA PARTIDA", "GAME OVER", "Líneas: %d  ·  Nivel %d" % [lines, level], "REINTENTAR", "o pulsa Intro"],
-		"record": ["¡NUEVO RÉCORD!", "RÉCORD", "Líneas: %d  ·  Nivel %d" % [lines, level], "OTRA VEZ", "o pulsa Intro"],
+		"menu": ["PUZZLE DE GEMAS", "LITHOS", _t("Encaja las gemas que caen, completa líneas y aguanta la velocidad."), "JUGAR", "o pulsa Intro"],
+		"paused": ["EN PAUSA", "PAUSA", _t("Respira. El pozo te espera."), "CONTINUAR", _t("o pulsa %s") % _key_name("pause")],
+		"over": ["FIN DE LA PARTIDA", "GAME OVER", _run_summary(), "REINTENTAR", "o pulsa Intro"],
+		"record": ["¡NUEVO RÉCORD!", "¡RÉCORD!", _run_summary(), "OTRA VEZ", "o pulsa Intro"],
 	}[mode]
-	ui["ov_eyebrow"].text = t[0]
-	ui["ov_title"].text = t[1]
+	ui["ov_mode"] = mode
+	ui["ov_eyebrow"].text = _t(t[0])
+	ui["ov_title"].text = _t(t[1])
 	ui["ov_text"].text = t[2]
-	ui["ov_btn"].text = t[3]
-	ui["ov_hint"].text = t[4]
+	ui["ov_btn"].text = _t(t[3])
+	ui["ov_hint"].text = _t(t[4])
+	for b in ui["ov_small"]:
+		b.text = _t(["AJUSTES", "LOGROS", "PARTIDAS"][ui["ov_small"].find(b)])
 	ui["ov_score"].visible = mode == "over" or mode == "record"
 	ui["ov_score"].text = _fmt(score)
 	ov.visible = true
+
+
+func _run_summary() -> String:
+	# resumen de la partida y comparación con el récord anterior
+	var secs := int(run_time)
+	var pps := run_pieces / maxf(1.0, run_time)
+	var lines_txt := "%s %d  ·  %s %d  ·  %s %d:%02d" % [_t("Líneas"), lines, _t("Nivel"), level, _t("Tiempo"), secs / 60, secs % 60]
+	var detail := "%.2f %s  ·  %s %d\n%s %d  ·  T-spins %d" % [pps, _t("piezas/s"), _t("Combo máx."), run_max_combo, _t("Cuádruples"), run_quads, run_tspins]
+	var prev: int = ui.get("prev_best", 0)
+	var cmp := ""
+	if prev > 0 and score <= prev:
+		cmp = "\n" + _t("a %s de tu récord") % _fmt(prev - score)
+	elif prev > 0:
+		cmp = "\n%s: %s  (+%s)" % [_t("Tu récord"), _fmt(prev), _fmt(score - prev)]
+	return lines_txt + "\n" + detail + cmp
 
 
 func _pop(text: String, glow: Color, delay: float, dy := 0.0) -> void:
@@ -1480,7 +1765,7 @@ func _next_scene(target := -1) -> void:
 
 func _show_scene_name() -> void:
 	var l: Label = ui["scene"]
-	l.text = "AMBIENTE  ·  " + String(THEMES[scene_b]["name"]).to_upper()
+	l.text = _t("AMBIENTE") + "  ·  " + _t(THEMES[scene_b]["name"]).to_upper()
 	l.modulate.a = 1.0
 	var tw := create_tween()
 	tw.tween_interval(5.0)
@@ -1507,7 +1792,7 @@ func _update_background(delta: float) -> void:
 	# el fondo se acelera con el nivel
 	bg_time += delta * (1.0 + (level - 1) * 0.06 if state == "playing" else 1.0)
 	bg_mat.set_shader_parameter("T", fmod(bg_time, 3600.0))
-	bg_mat.set_shader_parameter("pulse", bg_pulse)
+	bg_mat.set_shader_parameter("pulse", 0.0 if settings["reduce"] else bg_pulse)
 	bg_mat.set_shader_parameter("danger", danger)
 	bg_mat.set_shader_parameter("scene_a", float(scene_a))
 	bg_mat.set_shader_parameter("scene_b", float(scene_b))
@@ -1619,13 +1904,13 @@ func _open_modal(title: String) -> VBoxContainer:
 	var head := HBoxContainer.new()
 	box.add_child(head)
 	var tl := Label.new()
-	tl.text = title
+	tl.text = _t(title)
 	tl.theme_type_variation = "TitleLabel"
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(tl)
 	ui["modal_title"] = tl
 	var close := Button.new()
-	close.text = "CERRAR  (Esc)"
+	close.text = _t("CERRAR  (Esc)")
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(_close_modal)
 	head.add_child(close)
@@ -1647,7 +1932,7 @@ func _close_modal(save := true) -> void:
 
 func _section(box: VBoxContainer, text: String) -> void:
 	var l := Label.new()
-	l.text = text
+	l.text = _t(text)
 	l.theme_type_variation = "SectionLabel"
 	box.add_child(l)
 
@@ -1656,7 +1941,7 @@ func _row(parent: Control, text: String) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	var l := Label.new()
-	l.text = text
+	l.text = _t(text)
 	l.custom_minimum_size.x = 240
 	h.add_child(l)
 	parent.add_child(h)
@@ -1711,30 +1996,50 @@ func _open_settings() -> void:
 	_section(left, "CONTROL")
 	_slider(left, "Retardo al mantener (DAS)", "das", 60.0, 300.0, 5.0, ms)
 	_slider(left, "Velocidad de repetición (ARR)", "arr", 0.0, 80.0, 1.0, ms)
+	_toggle(left, "Vibración del mando", "vibration")
 	_section(left, "PANTALLA")
 	var h := _row(left, "Ambiente")
 	var opt := OptionButton.new()
 	opt.focus_mode = Control.FOCUS_NONE
-	opt.add_item("Automático (cambia cada 40 s)", 0)
+	opt.add_item(_t("Automático (cambia cada 40 s)"), 0)
 	for i in THEMES.size():
-		opt.add_item(THEMES[i]["name"], i + 1)
+		opt.add_item(_t(THEMES[i]["name"]), i + 1)
 	opt.selected = int(settings["theme"]) + 1
 	opt.get_popup().theme = ui_theme
 	opt.item_selected.connect(func(idx: int):
 		settings["theme"] = idx - 1
 		_apply_settings())
 	h.add_child(opt)
+	var hl := _row(left, "Idioma")
+	var lang := OptionButton.new()
+	lang.focus_mode = Control.FOCUS_NONE
+	lang.add_item("Español", 0)
+	lang.add_item("English", 1)
+	lang.selected = 1 if settings["lang"] == "en" else 0
+	lang.get_popup().theme = ui_theme
+	lang.item_selected.connect(func(idx: int):
+		settings["lang"] = "en" if idx == 1 else "es"
+		_apply_texts()
+		if ov.visible:
+			_show_overlay(ui.get("ov_mode", "menu"))
+		_open_settings.call_deferred())
+	hl.add_child(lang)
 	_toggle(left, "Vibración de pantalla", "shake")
 	_toggle(left, "Pantalla completa", "fullscreen")
 
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 8)
 	cols.add_child(right)
+	_section(right, "JUEGO")
+	_toggle(right, "Pieza fantasma", "ghost")
+	_slider(right, "Piezas siguientes", "next", 1.0, 5.0, 1.0, func(x: float) -> String: return str(int(x)))
+	_toggle(right, "Modo daltónico (símbolos)", "colorblind")
+	_toggle(right, "Reducir efectos", "reduce")
 	_section(right, "TECLAS  ·  pulsa una para cambiarla")
 	for a in REMAP:
 		var r := HBoxContainer.new()
 		var l := Label.new()
-		l.text = a[1]
+		l.text = _t(a[1])
 		l.custom_minimum_size.x = 190
 		r.add_child(l)
 		var b := Button.new()
@@ -1746,11 +2051,11 @@ func _open_settings() -> void:
 				rebind_btn.text = _key_name(rebinding)
 			rebinding = a[0]
 			rebind_btn = b
-			b.text = "Pulsa una tecla…")
+			b.text = _t("Pulsa una tecla…"))
 		r.add_child(b)
 		right.add_child(r)
 	var reset := Button.new()
-	reset.text = "Restablecer teclas"
+	reset.text = _t("Restablecer teclas")
 	reset.focus_mode = Control.FOCUS_NONE
 	reset.pressed.connect(func():
 		keys = DEFAULT_KEYS.duplicate(true)
@@ -1782,7 +2087,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _open_achievements() -> void:
-	var box := _open_modal("LOGROS  ·  %d / %d" % [unlocked.size(), ACH.size()])
+	var box := _open_modal(_t("LOGROS") + "  ·  %d / %d" % [unlocked.size(), ACH.size()])
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
@@ -1804,17 +2109,54 @@ func _open_achievements() -> void:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 2)
 		h.add_child(v)
+		var secret: bool = a[3] and not got
 		var n := Label.new()
-		n.text = a[1]
+		n.text = _t("Logro oculto") if secret else _t(a[1])
 		v.add_child(n)
 		var d := Label.new()
-		d.text = a[2]
+		d.text = _t("Sigue jugando para descubrirlo.") if secret else _t(a[2])
 		d.add_theme_font_size_override("font_size", 13)
 		d.add_theme_color_override("font_color", Color(0.62, 0.67, 0.78))
 		v.add_child(d)
 		if not got:
 			card.modulate = Color(1, 1, 1, 0.55)
 		grid.add_child(card)
+
+
+func _open_history() -> void:
+	var box := _open_modal("MEJORES PARTIDAS")
+	if history.is_empty():
+		var l := Label.new()
+		l.text = _t("Aún no hay partidas.")
+		box.add_child(l)
+		return
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 8)
+	box.add_child(grid)
+	for head in ["#", "Puntos", "Líneas", "Nivel", "Ambiente", "Fecha"]:
+		var l := Label.new()
+		l.text = _t(head).to_upper()
+		l.theme_type_variation = "SectionLabel"
+		grid.add_child(l)
+	var ac: Color = THEMES[scene_a]["accent"]
+	for i in history.size():
+		var e: Dictionary = history[i]
+		var cells := [str(i + 1), _fmt(int(e["score"])), str(e["lines"]), str(e["level"]), _t(THEMES[int(e["theme"])]["name"]), String(e["date"]).replace("T", "  ")]
+		for v in cells:
+			var l := Label.new()
+			l.text = v
+			if i == last_entry:
+				l.add_theme_color_override("font_color", ac)
+			grid.add_child(l)
+
+
+func _rumble(weak: float, strong: float, secs: float) -> void:
+	if not settings["vibration"]:
+		return
+	for pad in Input.get_connected_joypads():
+		Input.start_joy_vibration(pad, weak, strong, secs)
 
 
 func _unlock(id: String) -> void:
@@ -1857,16 +2199,16 @@ func _next_toast() -> void:
 	v.add_theme_constant_override("separation", 0)
 	h.add_child(v)
 	var k := Label.new()
-	k.text = "LOGRO DESBLOQUEADO"
+	k.text = _t("LOGRO DESBLOQUEADO")
 	k.add_theme_font_size_override("font_size", 11)
 	k.add_theme_color_override("font_color", ac)
 	v.add_child(k)
 	var n := Label.new()
-	n.text = a[1]
+	n.text = _t(a[1])
 	n.add_theme_font_size_override("font_size", 19)
 	v.add_child(n)
 	var d := Label.new()
-	d.text = a[2]
+	d.text = _t(a[2])
 	d.add_theme_font_size_override("font_size", 12)
 	d.add_theme_color_override("font_color", Color(0.65, 0.7, 0.8))
 	v.add_child(d)
@@ -1984,6 +2326,7 @@ func _build_audio() -> void:
 	sfx["lock"] = _synth([[150, 0.1, 0, 0.35, 0, 80]])
 	sfx["hard"] = _synth([[95, 0.2, 0, 0.6, 0, 42], [2400, 0.04, 2, 0.04, 0, 0]])
 	sfx["hold"] = _synth([[440, 0.09, 0, 0.2, 0, 660]])
+	sfx["tspin"] = _synth([[330, 0.25, 1, 0.15, 0, 660], [494, 0.3, 1, 0.12, 0.05, 988], [1319, 0.45, 0, 0.1, 0.12, 0]])
 	sfx["heart"] = _synth([[62, 0.13, 0, 0.55, 0, 40], [56, 0.15, 0, 0.4, 0.17, 36]])
 	sfx["achievement"] = _synth([[784, 0.15, 1, 0.15, 0, 0], [988, 0.15, 1, 0.15, 0.08, 0], [1175, 0.15, 1, 0.15, 0.16, 0], [1568, 0.5, 0, 0.13, 0.24, 0]])
 	var chord := [523, 659, 784, 1047]

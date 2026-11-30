@@ -13,7 +13,9 @@ const CLEAR_MS := 380.0
 const SCENE_SECS := 40.0
 const FADE_SECS := 3.5
 const SR := 22050
+const ASR := 16000
 const SAVE_PATH := "user://lithos.cfg"
+const MOTES := 70
 
 const SHAPES := {
 	"I": [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
@@ -24,10 +26,33 @@ const SHAPES := {
 	"T": [[0, 1, 0], [1, 1, 1], [0, 0, 0]],
 	"Z": [[1, 1, 0], [0, 1, 1], [0, 0, 0]],
 }
-const COLORS := {
-	"I": Color("1fc8e3"), "O": Color("f3bd2c"), "T": Color("a04ff0"), "S": Color("2fc46a"),
-	"Z": Color("ea3651"), "J": Color("3063ea"), "L": Color("f27c22"), "X": Color("566074"),
-}
+const TYPES := ["I", "O", "T", "S", "Z", "J", "L"]
+const GRAY := Color("566074")
+# Cada ambiente: nombre, gemas (orden I O T S Z J L), acento, brillo, chispas, motas, música y sonido de fondo.
+const THEMES := [
+	{"name": "Nebulosa", "gems": ["38d6ff", "ffd166", "c77dff", "5cf2a5", "ff4f8b", "4d6bff", "ff9f43"],
+		"accent": Color("c9a2ff"), "lit": 1.0, "spark": "star",
+		"mote": {"col": Color("c8d4ff"), "vel": Vector2(6, -3), "size": Vector2(1.0, 2.2), "shape": "dot", "sway": 0.0}},
+	{"name": "Aurora boreal", "gems": ["8ff3ff", "f4efc4", "b9a6ff", "6dffb0", "ff8fb1", "5fa8ff", "ffc38a"],
+		"accent": Color("7dffc4"), "lit": 1.05, "spark": "snow",
+		"mote": {"col": Color("ffffff"), "vel": Vector2(10, 32), "size": Vector2(1.4, 3.2), "shape": "dot", "sway": 14.0}},
+	{"name": "Ocaso en mar abierto", "gems": ["4fd1c5", "ffcf5c", "d1557a", "9bd65b", "ff5e3a", "6a5acd", "ff9636"],
+		"accent": Color("ffb36b"), "lit": 1.0, "spark": "ember",
+		"mote": {"col": Color("ffb36b"), "vel": Vector2(6, -24), "size": Vector2(1.0, 2.4), "shape": "dot", "sway": 10.0}},
+	{"name": "Abismo marino", "gems": ["3ef0e0", "f5e6c8", "8a7dff", "45e08a", "ff6f91", "2f7bff", "ffb067"],
+		"accent": Color("6ff3ff"), "lit": 1.08, "spark": "bubble",
+		"mote": {"col": Color("a8f0ff"), "vel": Vector2(0, -38), "size": Vector2(2.0, 5.5), "shape": "ring", "sway": 12.0}},
+	{"name": "Ciudad bajo la lluvia", "gems": ["00f0ff", "fff200", "bf40ff", "39ff14", "ff2079", "2e6bff", "ff8c00"],
+		"accent": Color("ff5fb4"), "lit": 1.18, "spark": "rain",
+		"mote": {"col": Color("a9bcff"), "vel": Vector2(-70, 560), "size": Vector2(1.0, 1.4), "shape": "streak", "sway": 0.0}},
+]
+const MUSIC := [
+	{"chords": [[146.83, 220.0, 261.63], [116.54, 174.61, 261.63], [130.81, 196.0, 293.66], [110.0, 164.81, 246.94]], "seg": 3.2, "mul": 2.0, "wave": 0, "arp": 4},
+	{"chords": [[164.81, 246.94, 369.99], [130.81, 196.0, 329.63], [146.83, 220.0, 369.99], [123.47, 185.0, 293.66]], "seg": 2.8, "mul": 4.0, "wave": 1, "arp": 8},
+	{"chords": [[220.0, 277.18, 329.63], [185.0, 220.0, 277.18], [146.83, 185.0, 220.0], [164.81, 207.65, 246.94]], "seg": 2.4, "mul": 2.0, "wave": 1, "arp": 8},
+	{"chords": [[130.81, 155.56, 196.0], [103.83, 130.81, 155.56], [155.56, 196.0, 233.08], [116.54, 146.83, 174.61]], "seg": 4.0, "mul": 2.0, "wave": 0, "arp": 3},
+	{"chords": [[220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63], [146.83, 174.61, 220.0, 261.63], [164.81, 207.65, 246.94, 293.66]], "seg": 2.2, "mul": 2.0, "wave": 2, "arp": 8},
+]
 # SRS wall kicks; y positivo = arriba (se invierte al aplicarlo)
 const K_JLSTZ := {
 	"01": [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]], "10": [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]],
@@ -43,11 +68,10 @@ const K_I := {
 }
 const NAMES := {1: "SIMPLE", 2: "DOBLE", 3: "TRIPLE", 4: "¡CUÁDRUPLE!"}
 const GLOWS := {1: Color("7fe3ff"), 2: Color("8affc1"), 3: Color("c69bff"), 4: Color("ffd56b")}
-const SCENES := ["Nebulosa", "Aurora boreal", "Ocaso en mar abierto", "Abismo marino", "Ciudad bajo la lluvia"]
 const HELP := [
 	["← →", "Mover"], ["↓", "Caída suave"], ["↑  X", "Girar"], ["Z", "Girar al revés"],
 	["Espacio", "Caída rápida"], ["C", "Reservar"], ["P", "Pausa"], ["M", "Sonido"],
-	["B", "Cambiar fondo"], ["F11", "Pantalla completa"],
+	["B", "Cambiar ambiente"], ["F11", "Pantalla completa"],
 ]
 
 class Piece:
@@ -63,7 +87,18 @@ class Part:
 	var life := 1.0
 	var dec := 0.02
 	var rad := 2.0
+	var grav := 0.12
+	var shape := "dot"
 	var col: Color
+
+class Mote:
+	var pos: Vector2
+	var vel: Vector2
+	var prog := 0.0
+	var dur := 4.0
+	var size := 2.0
+	var phase := 0.0
+	var theme := 0
 
 # --- partida ---
 var board: Array = []
@@ -72,9 +107,12 @@ var hold := ""
 var can_hold := true
 var queue: Array = []
 var score := 0
+var shown_score := 0.0
+var bumped_at := 0
 var lines := 0
 var level := 1
 var combo := -1
+var b2b := false
 var best := 0
 var state := "menu"
 var drop_acc := 0.0
@@ -90,9 +128,15 @@ var das_t := 0.0
 var arr_t := 0.0
 var shake := 0.0
 var shake_off := Vector2.ZERO
+var hitstop := 0.0
+var flash := 0.0
 var over_row := -1
 var over_t := 0.0
 var parts: Array = []
+var motes: Array = []
+var trails: Array = []       # [Rect2, edad 0..1, Color]
+var lock_cells: Array = []   # celdas de la última pieza asentada
+var lock_glow := 0.0
 var muted := false
 
 # --- presentación ---
@@ -101,9 +145,11 @@ var mcell := 24.0
 var board_pos := Vector2.ZERO
 var hold_center := Vector2.ZERO
 var next_origin := Vector2.ZERO
-var gems := {}
+var gem_tex: Array = [{}, {}, {}, {}, {}]
+var gray_tex: ImageTexture
 var view: Node2D
 var fx: Node2D
+var amb: Node2D
 var bg_vp: SubViewport
 var bg_rect: ColorRect
 var bg_tex: TextureRect
@@ -113,13 +159,16 @@ var scene_b := 0
 var scene_clock := 0.0
 var fading := false
 var fade_t := 0.0
+var bg_mix := 0.0
 var panels := {}
 var ui := {}
 var font: SystemFont
 var ov: Control
 var sfx := {}
 var players: Array = []
-var music: AudioStreamPlayer
+var music_p: Array = [null, null, null, null, null]
+var amb_p: Array = [null, null, null, null, null]
+var asset_task := -1
 
 
 func _ready() -> void:
@@ -130,34 +179,42 @@ func _ready() -> void:
 	font = SystemFont.new()
 	font.font_names = PackedStringArray(["Bahnschrift", "Segoe UI", "Arial"])
 	font.font_weight = 600
+	scene_a = randi() % THEMES.size()
+	scene_b = scene_a
 	_build_background()
 	_build_env()
+	amb = _additive_layer(_draw_amb)
 	for k in ["well", "hold", "stats", "next", "help"]:
 		panels[k] = _glass_panel(0.5 if k == "well" else 0.45)
 	view = Node2D.new()
 	view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(view)
 	view.draw.connect(_draw_view)
-	fx = Node2D.new()
-	var add_mat := CanvasItemMaterial.new()
-	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	fx.material = add_mat
-	add_child(fx)
-	fx.draw.connect(_draw_fx)
-	for t in COLORS:
-		gems[t] = _make_gem(COLORS[t], 96)
+	fx = _additive_layer(_draw_fx)
+	gray_tex = ImageTexture.create_from_image(_gem_image(GRAY, 96))
+	_gems_ready(scene_a, _theme_images(scene_a))
 	_build_ui()
 	_build_overlay()
 	_build_audio()
 	board = _new_board()
 	_demo_stack()
-	scene_a = randi() % SCENES.size()
-	scene_b = scene_a
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	for i in MOTES:
+		var mo := Mote.new()
+		_respawn_mote(mo)
+		mo.prog = randf()
+		motes.append(mo)
 	_show_scene_name()
+	_apply_accent(THEMES[scene_a]["accent"])
 	_show_overlay("menu")
-	_build_music.call_deferred()
+	# el resto de ambientes (gemas, música y sonido de fondo) se genera en segundo plano
+	asset_task = WorkerThreadPool.add_task(_gen_assets)
+
+
+func _exit_tree() -> void:
+	if asset_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(asset_task)
 
 
 func _self_check() -> void:
@@ -168,6 +225,8 @@ func _self_check() -> void:
 			m = _rot(m, 1)
 		assert(m == SHAPES[t], "rotación " + t)
 	assert(K_I.size() == 8 and K_JLSTZ.size() == 8, "tablas SRS")
+	for th in THEMES:
+		assert(th["gems"].size() == TYPES.size(), "paleta " + th["name"])
 
 
 # ================= reglas =================
@@ -278,15 +337,26 @@ func _rotate(d: int) -> void:
 func _hard_drop() -> void:
 	if cur == null:
 		return
+	var from_y := cur.y
 	var d := 0
 	while _fits(cur.m, cur.x, cur.y + 1):
 		cur.y += 1
 		d += 1
 	score += 2 * d
-	shake = 7.0
+	shake = 5.0 + minf(d, 18.0) * 0.25
 	_play("hard")
+	var col := _piece_color(cur.t)
+	# estela: una columna de luz por cada columna de la pieza, desde donde estaba hasta donde cae
+	var tops := {}
 	for c in _cells(cur, cur.y):
-		_burst(_cell_center(c.x, c.y) + Vector2(0, cell * 0.5), COLORS[cur.t], 3, 0.7)
+		tops[c.x] = mini(tops.get(c.x, 99), c.y)
+		_burst(_cell_center(c.x, c.y) + Vector2(0, cell * 0.5), col, 3, 0.7)
+	if d > 0:
+		for x in tops:
+			var y1 := maxi(HID, from_y + (tops[x] - cur.y))
+			var y2: int = tops[x]
+			if y2 > y1:
+				trails.append([Rect2(board_pos + Vector2(x * cell, (y1 - HID) * cell), Vector2(cell, (y2 - y1) * cell)), 0.0, col])
 	_lock()
 
 
@@ -320,7 +390,9 @@ func _spawn_next() -> void:
 
 func _lock() -> void:
 	var above := true
-	for c in _cells(cur, cur.y):
+	lock_cells = _cells(cur, cur.y)
+	lock_glow = 1.0
+	for c in lock_cells:
 		if c.y >= 0:
 			board[c.y][c.x] = cur.t
 		if c.y >= HID:
@@ -340,12 +412,21 @@ func _lock() -> void:
 		return
 	var n := rows.size()
 	combo += 1
-	score += [0, 100, 300, 500, 800][n] * level + (50 * combo * level if combo > 0 else 0)
+	var gain: int = [0, 100, 300, 500, 800][n] * level
+	var back_to_back := n == 4 and b2b
+	if back_to_back:
+		gain = int(gain * 1.5)
+	b2b = n == 4
+	score += gain + (50 * combo * level if combo > 0 else 0)
 	lines += n
-	_play("clear%d" % n)
-	_pop(NAMES[n], GLOWS[n], 0.0)
-	if combo > 0:
-		_pop("COMBO ×%d" % (combo + 1), Color("ff8fd0"), 0.25, cell * 0.9)
+	# cada combo sube el tono: la cadena suena cada vez más alta
+	_play("clear%d" % n, 1.0 + 0.06 * maxi(combo, 0))
+	var accent: Color = THEMES[scene_a]["accent"]
+	_pop(NAMES[n], GLOWS[n].lerp(accent, 0.35), 0.0)
+	if back_to_back:
+		_pop("BACK-TO-BACK", accent, 0.15, cell * 0.9)
+	elif combo > 0:
+		_pop("COMBO ×%d" % (combo + 1), Color("ff8fd0").lerp(accent, 0.3), 0.25, cell * 0.9)
 	var nl := mini(20, 1 + lines / 10)
 	if nl > level:
 		level = nl
@@ -353,9 +434,11 @@ func _lock() -> void:
 		_pop("NIVEL %d" % level, Color("ffd56b"), 0.5, -cell * 0.9)
 	for r in rows:
 		for c in COLS:
-			_burst(_cell_center(c, r), COLORS[board[r][c]], 5, 1.2)
+			_burst(_cell_center(c, r), _piece_color(board[r][c]), 5 if n < 4 else 8, 1.2 if n < 4 else 1.7)
+	flash = 0.25 * n
 	if n == 4:
 		shake = 14.0
+		hitstop = 90.0
 	clearing = true
 	clear_rows = rows
 	clear_t = 0.0
@@ -371,6 +454,19 @@ func _finish_clear() -> void:
 	board = kept
 	clearing = false
 	clear_rows = []
+	var empty := true
+	for row in board:
+		if row.count("") != COLS:
+			empty = false
+			break
+	if empty:
+		score += 2000 * level
+		_pop("¡TABLERO LIMPIO!", THEMES[scene_a]["accent"], 0.0, -cell * 2.0)
+		_play("level")
+		flash = 1.2
+		hitstop = 120.0
+		for i in 40:
+			_burst(board_pos + Vector2(randf() * COLS * cell, randf() * VIS * cell), _piece_color(TYPES[i % 7]), 2, 1.5)
 	_spawn_next()
 
 
@@ -381,10 +477,15 @@ func _start() -> void:
 	_refill()
 	hold = ""
 	score = 0
+	shown_score = 0.0
+	bumped_at = 0
 	lines = 0
 	level = 1
 	combo = -1
+	b2b = false
 	parts.clear()
+	trails.clear()
+	lock_cells = []
 	clearing = false
 	soft = false
 	das_dir = 0
@@ -428,12 +529,11 @@ func _load_best() -> void:
 
 func _demo_stack() -> void:
 	# pantalla de inicio: una pila de muestra detrás del menú
-	var keys: Array = SHAPES.keys()
 	for r in range(ROWS - 7, ROWS):
 		var gap := randi() % COLS
 		for c in COLS:
 			if c != gap and randf() < 0.55 + (r - ROWS + 7) * 0.07:
-				board[r][c] = keys[randi() % keys.size()]
+				board[r][c] = TYPES[randi() % TYPES.size()]
 
 
 # ================= bucle =================
@@ -459,9 +559,19 @@ func _process(delta: float) -> void:
 				_toggle_pause()
 			else:
 				_play_input()
-	_update(dt)
+	# pausa de impacto: un instante congelado tras los golpes grandes
+	if hitstop > 0.0:
+		hitstop -= dt
+	else:
+		_update(dt)
 	_update_parts(dt)
+	_update_motes(delta)
 	_update_background(delta)
+	for tr in trails:
+		tr[1] += dt / 220.0
+	trails = trails.filter(func(tr): return tr[1] < 1.0)
+	lock_glow = maxf(0.0, lock_glow - dt / 160.0)
+	flash = maxf(0.0, flash - dt / 400.0)
 	if shake > 0.3:
 		shake_off = Vector2(randf_range(-0.5, 0.5) * shake, shake * 0.35 + randf_range(-0.25, 0.25) * shake)
 		shake *= 0.85
@@ -470,7 +580,8 @@ func _process(delta: float) -> void:
 		shake_off = Vector2.ZERO
 	view.queue_redraw()
 	fx.queue_redraw()
-	_update_hud()
+	amb.queue_redraw()
+	_update_hud(delta)
 
 
 func _play_input() -> void:
@@ -572,16 +683,35 @@ func _cell_center(c: int, r: int) -> Vector2:
 	return board_pos + Vector2((c + 0.5) * cell, (r - HID + 0.5) * cell)
 
 
+func _piece_color(t: String) -> Color:
+	if t == "X" or t == "":
+		return GRAY
+	return Color(THEMES[scene_a]["gems"][TYPES.find(t)])
+
+
+func _gem(t: String, r: Rect2, mod := Color.WHITE) -> void:
+	# pinta la gema del ambiente actual y, durante el fundido, la del siguiente encima
+	if t == "X":
+		view.draw_texture_rect(gray_tex, r, false, mod)
+		return
+	var la: float = THEMES[scene_a]["lit"]
+	view.draw_texture_rect(gem_tex[scene_a][t], r, false, Color(mod.r * la, mod.g * la, mod.b * la, mod.a))
+	if bg_mix > 0.0 and gem_tex[scene_b].has(t):
+		var lb: float = THEMES[scene_b]["lit"]
+		view.draw_texture_rect(gem_tex[scene_b][t], r, false, Color(mod.r * lb, mod.g * lb, mod.b * lb, mod.a * bg_mix))
+
+
 func _draw_view() -> void:
 	var o := board_pos + shake_off
 	var s := cell
 	var w := COLS * s
 	var h := VIS * s
 	view.draw_rect(Rect2(o, Vector2(w, h)), Color(0.03, 0.045, 0.09, 0.35))
+	var grid := Color(THEMES[scene_a]["accent"], 0.05)
 	for c in range(1, COLS):
-		view.draw_line(o + Vector2(c * s, 0), o + Vector2(c * s, h), Color(1, 1, 1, 0.045), 1.0)
+		view.draw_line(o + Vector2(c * s, 0), o + Vector2(c * s, h), grid, 1.0)
 	for r in range(1, VIS):
-		view.draw_line(o + Vector2(0, r * s), o + Vector2(w, r * s), Color(1, 1, 1, 0.045), 1.0)
+		view.draw_line(o + Vector2(0, r * s), o + Vector2(w, r * s), grid, 1.0)
 
 	# sombra proyectada de las gemas asentadas
 	for r in range(HID, ROWS):
@@ -598,14 +728,15 @@ func _draw_view() -> void:
 				continue
 			if clr:
 				var sc := 1.0 - k
-				view.draw_texture_rect(gems[t], Rect2(o + Vector2(c * s + s * k / 2.0, y + s * k / 2.0), Vector2(s * sc, s * sc)), false, Color(1.6, 1.6, 1.6, 1.0 - k * 0.5))
+				_gem(t, Rect2(o + Vector2(c * s + s * k / 2.0, y + s * k / 2.0), Vector2(s * sc, s * sc)), Color(1.6, 1.6, 1.6, 1.0 - k * 0.5))
 			else:
-				view.draw_texture_rect(gems[t], Rect2(o + Vector2(c * s, y), Vector2(s, s)), false)
+				_gem(t, Rect2(o + Vector2(c * s, y), Vector2(s, s)))
 		if clr:
-			view.draw_rect(Rect2(o + Vector2(0, y + s * k * 0.4), Vector2(w, s * (1.0 - k * 0.8))), Color(3, 3, 3, 0.9 * (1.0 - k)))
+			var fc: Color = Color(1, 1, 1).lerp(THEMES[scene_a]["accent"], 0.3)
+			view.draw_rect(Rect2(o + Vector2(0, y + s * k * 0.4), Vector2(w, s * (1.0 - k * 0.8))), Color(fc.r * 3.0, fc.g * 3.0, fc.b * 3.0, 0.9 * (1.0 - k)))
 
 	if cur != null and state != "over":
-		var col: Color = COLORS[cur.t]
+		var col := _piece_color(cur.t)
 		var gy := cur.y
 		while _fits(cur.m, cur.x, gy + 1):
 			gy += 1
@@ -620,7 +751,7 @@ func _draw_view() -> void:
 			a = 1.0 - 0.3 * (0.5 + 0.5 * sin(lock_t / 40.0)) * (lock_t / LOCK)
 		for c in _cells(cur, cur.y):
 			if c.y >= HID:
-				view.draw_texture_rect(gems[cur.t], Rect2(o + Vector2(c.x * s, (c.y - HID) * s), Vector2(s, s)), false, Color(1.3, 1.3, 1.3, a))
+				_gem(cur.t, Rect2(o + Vector2(c.x * s, (c.y - HID) * s), Vector2(s, s)), Color(1.3, 1.3, 1.3, a))
 
 	if hold != "":
 		_draw_mini(hold, hold_center, mcell, 1.0 if can_hold else 0.35)
@@ -646,17 +777,52 @@ func _draw_mini(t: String, center: Vector2, sz: float, alpha: float) -> void:
 	for y in m.size():
 		for x in m.size():
 			if m[y][x]:
-				view.draw_texture_rect(gems[t], Rect2(origin + Vector2((x - x0) * sz, (y - y0) * sz), Vector2(sz, sz)), false, Color(1, 1, 1, alpha))
+				_gem(t, Rect2(origin + Vector2((x - x0) * sz, (y - y0) * sz), Vector2(sz, sz)), Color(1, 1, 1, alpha))
+
+
+func _additive_layer(cb: Callable) -> Node2D:
+	var n := Node2D.new()
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	n.material = mat
+	add_child(n)
+	n.draw.connect(cb)
+	return n
 
 
 func _draw_fx() -> void:
-	for p in parts:
+	var o := shake_off
+	# estelas de caída rápida: degradado de transparente a color
+	for tr in trails:
+		var r: Rect2 = tr[0]
+		var c: Color = tr[2]
+		var age: float = tr[1]
+		var a := (1.0 - age) * 0.55
+		var hot := Color(c.r * 1.8, c.g * 1.8, c.b * 1.8, a)
+		var w := r.size.x * (0.9 - 0.5 * age)
+		var x := r.position.x + (r.size.x - w) / 2.0 + o.x
+		fx.draw_polygon(PackedVector2Array([Vector2(x, r.position.y + o.y), Vector2(x + w, r.position.y + o.y), Vector2(x + w, r.end.y + o.y), Vector2(x, r.end.y + o.y)]),
+			PackedColorArray([Color(c, 0.0), Color(c, 0.0), hot, hot]))
+	# destello al asentar la pieza
+	if lock_glow > 0.0:
+		for c in lock_cells:
+			if c.y >= HID:
+				fx.draw_rect(Rect2(board_pos + o + Vector2(c.x * cell, (c.y - HID) * cell), Vector2(cell, cell)), Color(1, 1, 1, 0.35 * lock_glow))
+	if flash > 0.0:
+		var ac: Color = THEMES[scene_a]["accent"]
+		fx.draw_rect(Rect2(board_pos + o, Vector2(COLS * cell, VIS * cell)), Color(ac, minf(0.35, flash * 0.3)))
+	for p: Part in parts:
 		var c: Color = p.col
-		fx.draw_circle(p.pos, p.rad, Color(c.r * 2.0, c.g * 2.0, c.b * 2.0, maxf(0.0, p.life)))
+		var hc := Color(c.r * 2.0, c.g * 2.0, c.b * 2.0, maxf(0.0, p.life))
+		match p.shape:
+			"ring": fx.draw_arc(p.pos, p.rad, 0.0, TAU, 14, hc, 1.4)
+			"streak": fx.draw_line(p.pos, p.pos - p.vel * 2.5, hc, 1.6)
+			_: fx.draw_circle(p.pos, p.rad, hc)
 
 
 func _burst(at: Vector2, col: Color, n: int, sp: float) -> void:
 	var k := cell / 30.0
+	var style: String = THEMES[scene_a]["spark"]
 	for i in n:
 		var p := Part.new()
 		var ang := randf() * TAU
@@ -666,6 +832,23 @@ func _burst(at: Vector2, col: Color, n: int, sp: float) -> void:
 		p.dec = 0.014 + randf() * 0.02
 		p.rad = (1.0 + randf() * 2.4) * k
 		p.col = col
+		match style:
+			"snow":
+				p.vel *= 0.6
+				p.grav = 0.03
+				p.col = col.lerp(Color.WHITE, 0.5)
+				p.dec *= 0.7
+			"ember":
+				p.grav = -0.05
+				p.col = col.lerp(Color("ffb36b"), 0.35)
+			"bubble":
+				p.vel *= 0.7
+				p.grav = -0.08
+				p.shape = "ring"
+				p.rad *= 1.6
+			"rain":
+				p.grav = 0.3
+				p.shape = "streak"
 		parts.append(p)
 
 
@@ -674,14 +857,54 @@ func _update_parts(dt: float) -> void:
 	for i in range(parts.size() - 1, -1, -1):
 		var p: Part = parts[i]
 		p.pos += p.vel * k
-		p.vel.y += 0.12 * k * cell / 30.0
+		p.vel.y += p.grav * k * cell / 30.0
 		p.vel.x *= 0.99
 		p.life -= p.dec * k
 		if p.life <= 0.0:
 			parts.remove_at(i)
 
 
-func _make_gem(c: Color, s: int) -> ImageTexture:
+# --- motas de ambiente: polvo estelar, nieve, brasas, burbujas o lluvia ---
+
+func _respawn_mote(mo: Mote) -> void:
+	var vs := get_viewport_rect().size
+	mo.theme = scene_b if fading else scene_a
+	var md: Dictionary = THEMES[mo.theme]["mote"]
+	var sz: Vector2 = md["size"]
+	var vel: Vector2 = md["vel"]
+	mo.pos = Vector2(randf() * vs.x, randf() * vs.y)
+	mo.vel = vel * randf_range(0.6, 1.4)
+	mo.size = randf_range(sz.x, sz.y)
+	mo.dur = randf_range(3.0, 7.0)
+	mo.prog = 0.0
+	mo.phase = randf() * TAU
+
+
+func _update_motes(delta: float) -> void:
+	var vs := get_viewport_rect().size
+	for mo: Mote in motes:
+		var sway: float = THEMES[mo.theme]["mote"]["sway"]
+		mo.prog += delta / mo.dur
+		mo.pos += mo.vel * delta + Vector2(sin(mo.prog * 6.0 + mo.phase) * sway * delta, 0)
+		mo.pos.x = fposmod(mo.pos.x, vs.x)
+		mo.pos.y = fposmod(mo.pos.y, vs.y)
+		if mo.prog >= 1.0:
+			_respawn_mote(mo)
+
+
+func _draw_amb() -> void:
+	for mo: Mote in motes:
+		var md: Dictionary = THEMES[mo.theme]["mote"]
+		var c: Color = md["col"]
+		var a := sin(PI * mo.prog) * 0.55
+		var hc := Color(c.r * 1.3, c.g * 1.3, c.b * 1.3, a)
+		match md["shape"]:
+			"ring": amb.draw_arc(mo.pos, mo.size, 0.0, TAU, 12, hc, 1.0)
+			"streak": amb.draw_line(mo.pos, mo.pos - mo.vel * 0.035, Color(hc, a * 0.45), mo.size)
+			_: amb.draw_circle(mo.pos, mo.size * (0.8 + 0.2 * sin(mo.prog * 20.0 + mo.phase)), hc)
+
+
+func _gem_image(c: Color, s: int) -> Image:
 	var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
 	var b := 0.13
 	var rad := 0.14
@@ -729,7 +952,21 @@ func _make_gem(c: Color, s: int) -> ImageTexture:
 			col.a = alpha
 			img.set_pixel(x, y, col)
 	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
+	return img
+
+
+func _theme_images(i: int) -> Dictionary:
+	var out := {}
+	for k in TYPES.size():
+		out[TYPES[k]] = _gem_image(Color(THEMES[i]["gems"][k]), 96)
+	return out
+
+
+func _gems_ready(i: int, imgs: Dictionary) -> void:
+	var d := {}
+	for t in imgs:
+		d[t] = ImageTexture.create_from_image(imgs[t])
+	gem_tex[i] = d
 
 
 # ================= escena =================
@@ -802,7 +1039,6 @@ func _label(text: String, size: int, color := Color(0.93, 0.95, 1.0), parent: No
 func _build_ui() -> void:
 	var mute_col := Color(0.6, 0.66, 0.78)
 	ui["brand"] = _label("LITHOS", 30, Color(1.05, 1.2, 1.5))
-	ui["brand"].label_settings.font_size = 30
 	ui["lbl_hold"] = _label("RESERVA", 13, mute_col)
 	ui["lbl_next"] = _label("SIGUIENTES", 13, mute_col)
 	ui["lbl_help"] = _label("CONTROLES", 13, mute_col)
@@ -811,14 +1047,23 @@ func _build_ui() -> void:
 	for i in 4:
 		ui["stat_k"].append(_label(["PUNTOS", "NIVEL", "LÍNEAS", "RÉCORD"][i], 13, mute_col))
 		ui["stat_v"].append(_label("0", 34 if i == 0 else 26))
+	ui["stat_v"][0].pivot_offset = Vector2(0, 22)
 	ui["help_k"] = []
 	ui["help_v"] = []
 	for row in HELP:
 		ui["help_k"].append(_label(row[0], 15, Color.WHITE))
 		ui["help_v"].append(_label(row[1], 15, Color(0.8, 0.84, 0.92)))
 	ui["scene"] = _label("", 13, Color(0.85, 0.9, 1.0))
-	for k in ["lbl_hold", "lbl_next", "lbl_help"]:
-		ui[k].label_settings.font_size = 13
+
+
+func _apply_accent(c: Color) -> void:
+	for k in ["lbl_hold", "lbl_next", "lbl_help", "ov_eyebrow", "scene"]:
+		ui[k].label_settings.font_color = c.lerp(Color(0.7, 0.75, 0.85), 0.25)
+	for l in ui["stat_k"]:
+		l.label_settings.font_color = c.lerp(Color(0.7, 0.75, 0.85), 0.45)
+	ui["brand"].label_settings.font_color = Color(c.r * 0.4 + 0.8, c.g * 0.4 + 0.8, c.b * 0.4 + 0.8)
+	var sb: StyleBoxFlat = ui["ov_btn"].get_theme_stylebox("normal")
+	sb.bg_color = c.lerp(Color.WHITE, 0.15)
 
 
 func _build_overlay() -> void:
@@ -843,8 +1088,9 @@ func _build_overlay() -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("5fd4f5")
 	sb.set_corner_radius_all(10)
-	var sbh: StyleBoxFlat = sb.duplicate()
-	sbh.bg_color = Color("9eeaff")
+	var sbh := StyleBoxFlat.new()
+	sbh.bg_color = Color(1, 1, 1, 0.92)
+	sbh.set_corner_radius_all(10)
 	btn.add_theme_stylebox_override("normal", sb)
 	btn.add_theme_stylebox_override("hover", sbh)
 	btn.add_theme_stylebox_override("pressed", sb)
@@ -883,7 +1129,7 @@ func _show_overlay(mode: String) -> void:
 
 
 func _pop(text: String, glow: Color, delay: float, dy := 0.0) -> void:
-	var l := _label(text, int(cell * (1.1 if text.length() <= 9 else 0.85)), Color(glow.r * 1.6 + 0.3, glow.g * 1.6 + 0.3, glow.b * 1.6 + 0.3))
+	var l := _label(text, int(cell * (1.1 if text.length() <= 9 else 0.8)), Color(glow.r * 1.6 + 0.3, glow.g * 1.6 + 0.3, glow.b * 1.6 + 0.3))
 	l.label_settings.outline_size = 10
 	l.label_settings.outline_color = Color(0, 0, 0, 0.45)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -912,8 +1158,15 @@ func _fmt(n: int) -> String:
 	return s + out
 
 
-func _update_hud() -> void:
-	var vals := [_fmt(score), str(level), str(lines), _fmt(maxi(best, score))]
+func _update_hud(delta: float) -> void:
+	# el marcador sube rodando y da un pequeño salto con cada ganancia grande
+	shown_score = minf(float(score), shown_score + maxf(1.0, (score - shown_score) * minf(1.0, delta * 9.0)))
+	var sv: Label = ui["stat_v"][0]
+	if score - bumped_at >= 100:
+		bumped_at = score
+		sv.scale = Vector2(1.18, 1.18)
+		create_tween().tween_property(sv, "scale", Vector2.ONE, 0.25).set_ease(Tween.EASE_OUT)
+	var vals := [_fmt(int(shown_score)), str(level), str(lines), _fmt(maxi(best, score))]
 	for i in 4:
 		if ui["stat_v"][i].text != vals[i]:
 			ui["stat_v"][i].text = vals[i]
@@ -969,15 +1222,20 @@ func _layout() -> void:
 func _next_scene() -> void:
 	if fading:
 		return
-	scene_b = (scene_a + 1) % SCENES.size()
+	scene_b = (scene_a + 1) % THEMES.size()
+	if gem_tex[scene_b].is_empty():  # aún no ha llegado del hilo: generarlas ya
+		_gems_ready(scene_b, _theme_images(scene_b))
 	fading = true
 	fade_t = 0.0
 	_show_scene_name()
+	var from: Color = THEMES[scene_a]["accent"]
+	var to: Color = THEMES[scene_b]["accent"]
+	create_tween().tween_method(func(c: Color): _apply_accent(c), from, to, FADE_SECS)
 
 
 func _show_scene_name() -> void:
 	var l: Label = ui["scene"]
-	l.text = "ESCENARIO  ·  " + SCENES[scene_b].to_upper()
+	l.text = "AMBIENTE  ·  " + String(THEMES[scene_b]["name"]).to_upper()
 	l.modulate.a = 1.0
 	var tw := create_tween()
 	tw.tween_interval(5.0)
@@ -988,18 +1246,29 @@ func _update_background(delta: float) -> void:
 	scene_clock += delta
 	if not fading and scene_clock > SCENE_SECS:
 		_next_scene()
-	var m := 0.0
+	bg_mix = 0.0
 	if fading:
 		fade_t += delta / FADE_SECS
-		m = smoothstep(0.0, 1.0, minf(fade_t, 1.0))
+		bg_mix = smoothstep(0.0, 1.0, minf(fade_t, 1.0))
 		if fade_t >= 1.0:
 			scene_a = scene_b
 			fading = false
-			m = 0.0
+			bg_mix = 0.0
 			scene_clock = 0.0
 	bg_mat.set_shader_parameter("scene_a", float(scene_a))
 	bg_mat.set_shader_parameter("scene_b", float(scene_b))
-	bg_mat.set_shader_parameter("mix_t", m)
+	bg_mat.set_shader_parameter("mix_t", bg_mix)
+	# música y sonido de fondo siguen al ambiente con el mismo fundido
+	for i in THEMES.size():
+		var g := 0.0
+		if i == scene_a:
+			g = 1.0 - bg_mix
+		if i == scene_b and fading:
+			g = bg_mix
+		if music_p[i]:
+			music_p[i].volume_db = linear_to_db(maxf(g, 0.0001)) - 9.0
+		if amb_p[i]:
+			amb_p[i].volume_db = linear_to_db(maxf(g, 0.0001)) - 13.0
 
 
 # ================= entrada =================
@@ -1029,7 +1298,7 @@ func _setup_input() -> void:
 			InputMap.action_add_event(a, j)
 
 
-# ================= sonido (sintetizado al arrancar) =================
+# ================= sonido (sintetizado) =================
 
 func _tone(buf: PackedFloat32Array, sr: int, f: float, d: float, wave: int, v: float, when: float, slide: float, decay := 2.0) -> void:
 	var start := int(when * sr)
@@ -1045,12 +1314,12 @@ func _tone(buf: PackedFloat32Array, sr: int, f: float, d: float, wave: int, v: f
 		match wave:
 			0: s = sin(ph * TAU)
 			1: s = 4.0 * absf(ph - 0.5) - 1.0
-			2: s = 1.0 if ph < 0.5 else -1.0
+			2: s = (1.0 if ph < 0.5 else -1.0) * 0.5
 			_: s = 2.0 * ph - 1.0
 		buf[idx] += s * v * minf(1.0, i / (0.008 * sr)) * pow(1.0 - t, decay)
 
 
-func _wav(buf: PackedFloat32Array, sr: int) -> AudioStreamWAV:
+func _wav(buf: PackedFloat32Array, sr: int, loop := false) -> AudioStreamWAV:
 	var bytes := PackedByteArray()
 	bytes.resize(buf.size() * 2)
 	for i in buf.size():
@@ -1060,6 +1329,10 @@ func _wav(buf: PackedFloat32Array, sr: int) -> AudioStreamWAV:
 	w.mix_rate = sr
 	w.stereo = false
 	w.data = bytes
+	if loop:
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_begin = 0
+		w.loop_end = buf.size()
 	return w
 
 
@@ -1103,50 +1376,127 @@ func _build_audio() -> void:
 	sfx["over"] = _synth(go)
 
 
-func _build_music() -> void:
-	# bucle ambiental: La m · Fa · Do · Sol con arpegio suave; las colas se solapan para que cierre sin corte
-	var sr := 16000
-	var chords := [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [130.81, 196.0, 261.63], [196.0, 246.94, 293.66]]
-	var seg := 2.4
+func _gen_assets() -> void:
+	# hilo de fondo: primero la música del ambiente actual, luego el resto
+	var order := [scene_a]
+	for i in THEMES.size():
+		if i != scene_a:
+			order.append(i)
+	for i in order:
+		_audio_ready.call_deferred(i, _music_buf(i), _amb_buf(i))
+		if i != scene_a:
+			_gems_ready.call_deferred(i, _theme_images(i))
+
+
+func _audio_ready(i: int, mbuf: PackedFloat32Array, abuf: PackedFloat32Array) -> void:
+	for pair in [[music_p, mbuf], [amb_p, abuf]]:
+		var p := AudioStreamPlayer.new()
+		p.stream = _wav(pair[1], ASR, true)
+		p.volume_db = -80.0
+		add_child(p)
+		p.play()
+		p.stream_paused = muted
+		pair[0][i] = p
+
+
+func _normalize(buf: PackedFloat32Array, rms_target: float) -> void:
+	var acc := 0.0
+	for v in buf:
+		acc += v * v
+	var rms := sqrt(acc / maxf(1.0, buf.size()))
+	if rms > 0.0:
+		var k := rms_target / rms
+		for i in buf.size():
+			buf[i] *= k
+
+
+func _music_buf(i: int) -> PackedFloat32Array:
+	# pad de acordes con arpegio; las colas se solapan para que el bucle cierre sin corte
+	var mu: Dictionary = MUSIC[i]
+	var chords: Array = mu["chords"]
+	var seg: float = mu["seg"]
 	var buf := PackedFloat32Array()
-	buf.resize(int(seg * 4 * sr))
-	var arp := [0, 1, 2, 1, 2, 1, 0, 1]
-	for ci in 4:
-		var start := int(ci * seg * sr)
-		var n := int((seg + 0.8) * sr)
-		for f in chords[ci]:
-			for i in n:
-				var t := float(i) / sr
-				var env := minf(1.0, t / 0.7) * clampf((seg + 0.8 - t) / 1.0, 0.0, 1.0)
-				var ph: float = TAU * f * t
-				buf[(start + i) % buf.size()] += (sin(ph) + 0.3 * sin(ph * 2.003)) * 0.045 * env
-		for k in 8:
-			_tone(buf, sr, chords[ci][arp[k]] * 2.0, 0.5, 1, 0.05, ci * seg + k * seg / 8.0, 0, 3.0)
-	var w := _wav(buf, sr)
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	w.loop_begin = 0
-	w.loop_end = buf.size()
-	music = AudioStreamPlayer.new()
-	music.stream = w
-	music.volume_db = -8.0
-	add_child(music)
-	music.play()
-	music.stream_paused = muted
+	buf.resize(int(seg * chords.size() * ASR))
+	var arp := [0, 1, 2, 1, 2, 3, 0, 1]
+	var an: int = mu["arp"]
+	for ci in chords.size():
+		var chord: Array = chords[ci]
+		var start := int(ci * seg * ASR)
+		var n := int((seg + 0.8) * ASR)
+		for f in chord:
+			var ff: float = f
+			for k in n:
+				var t := float(k) / ASR
+				var env := minf(1.0, t / 0.9) * clampf((seg + 0.8 - t) / 1.2, 0.0, 1.0)
+				var ph := TAU * ff * t
+				buf[(start + k) % buf.size()] += (sin(ph) + 0.25 * sin(ph * 2.003)) * 0.04 * env
+		for k in an:
+			var note: float = chord[arp[k % 8] % chord.size()]
+			_tone(buf, ASR, note * float(mu["mul"]), 0.6, int(mu["wave"]), 0.05, ci * seg + k * seg / an, 0, 3.0)
+	_normalize(buf, 0.12)
+	return buf
 
 
-func _play(name: String) -> void:
+func _amb_buf(i: int) -> PackedFloat32Array:
+	# texturas de ruido filtrado: espacio, viento, olas, profundidad y lluvia
+	var L := 6 * ASR
+	var F := int(0.4 * ASR)
+	var buf := PackedFloat32Array()
+	buf.resize(L + F)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1234 + i
+	var lp := 0.0
+	var lp2 := 0.0
+	for k in L + F:
+		var t := float(k) / ASR
+		var w := rng.randf() * 2.0 - 1.0
+		var s := 0.0
+		match i:
+			0:
+				lp += (w - lp) * 0.01
+				s = (sin(TAU * 55.0 * t) * 0.5 + sin(TAU * 82.5 * t + sin(t * 0.7)) * 0.3) * (0.6 + 0.4 * sin(TAU * t / 6.0)) * 0.05 + lp
+			1:
+				var cut := 0.02 + 0.04 * (0.5 + 0.5 * sin(TAU * t / 6.0))
+				lp += (w - lp) * cut
+				lp2 += (lp - lp2) * cut
+				s = lp2 * (0.6 + 0.4 * sin(TAU * t / 3.0))
+			2:
+				lp += (w - lp) * 0.06
+				s = lp * (0.15 + 0.85 * pow(0.5 + 0.5 * sin(TAU * t / 3.0 - 1.5), 3.0))
+			3:
+				lp += (w - lp) * 0.004
+				s = lp + sin(TAU * 40.0 * t) * 0.01
+			_:
+				lp += (w - lp) * 0.3
+				s = (w - lp) + (3.0 if rng.randf() < 0.0006 else 0.0)
+		buf[k] = s
+	for k in F:  # costura sin clic: el final se funde con el principio
+		var a := float(k) / F
+		buf[k] = buf[k] * a + buf[L + k] * (1.0 - a)
+	buf.resize(L)
+	_normalize(buf, 0.1)
+	if i == 3:  # burbujas sueltas en el abismo
+		for b in 7:
+			_tone(buf, ASR, 500.0 + rng.randf() * 500.0, 0.09, 0, 0.12, rng.randf() * 6.0, 1500.0)
+	return buf
+
+
+func _play(name: String, pitch := 1.0) -> void:
 	if muted:
 		return
 	for p in players:
 		if not p.playing:
 			p.stream = sfx[name]
+			p.pitch_scale = pitch
 			p.play()
 			return
 	players[0].stream = sfx[name]
+	players[0].pitch_scale = pitch
 	players[0].play()
 
 
 func _toggle_sound() -> void:
 	muted = not muted
-	if music:
-		music.stream_paused = muted
+	for p in music_p + amb_p:
+		if p:
+			p.stream_paused = muted

@@ -11,10 +11,15 @@ Puzzle de gemas que caen, hecho con **Godot 4.7**. Encaja las piezas, completa l
 
 - Rotación SRS con *wall kicks*, bolsa de 7 piezas, pieza fantasma, reserva y 5 piezas siguientes.
 - Retardo de bloqueo de 500 ms (hasta 15 reinicios), DAS/ARR ajustados para juego competitivo.
-- Puntuación por líneas (×nivel), combos, caída suave y rápida, 20 niveles de velocidad.
-- Gemas con bisel, brillo especular y resplandor HDR; partículas al limpiar líneas; vibración de pantalla.
-- **Cinco fondos vivos generados por shader** que cambian solos cada 40 s con fundido: nebulosa, aurora boreal, ocaso en el mar, abismo marino y ciudad bajo la lluvia (`B` para cambiar).
-- Paneles de cristal esmerilado, música ambiental y efectos de sonido sintetizados.
+- Puntuación por líneas (×nivel), combos con tono que sube, *back-to-back* (×1,5), bonus de tablero limpio, caída suave y rápida, 20 niveles de velocidad.
+- Gemas con bisel, brillo especular y resplandor HDR; estela en la caída rápida, destello al asentar, pausa de impacto y vibración en los golpes grandes; marcador que sube rodando.
+- **Cinco ambientes** que cambian solos cada 40 s con fundido (`B` para pasar al siguiente). Cada uno cambia el fondo, la paleta de gemas, las chispas, las motas que flotan por la pantalla, el color de la interfaz, la música y el sonido de fondo:
+  - Nebulosa: polvo estelar y zumbido espacial.
+  - Aurora boreal: nieve, gemas de hielo y viento.
+  - Ocaso en mar abierto: brasas, tonos cálidos y olas.
+  - Abismo marino: burbujas, gemas perladas y profundidad.
+  - Ciudad bajo la lluvia: neón, lluvia y música lo-fi.
+- Paneles de cristal esmerilado; todo el sonido se sintetiza al arrancar.
 - Mando compatible (cruceta, A/B para girar, gatillos para reservar, Start para pausa).
 - Récord guardado en disco. Se pausa sola si cambias de ventana.
 

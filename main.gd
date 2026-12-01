@@ -30,28 +30,28 @@ const GRAY := Color("566074")
 # El índice coincide con la escena del shader del fondo.
 const THEMES := [
 	{"name": "Lo-fi nocturno", "gems": ["9ad7e8", "f6d68e", "c3a6e8", "a8dcb0", "f2a1a8", "8fa8e0", "f5b98a"],
-		"block": "matte", "clear": "fade", "accent": Color("ffb88a"), "lit": 0.95, "spark": "snow", "glass": 0.45, "music": "res://music/lofi.mp3",
+		"block": "matte", "clear": "fade", "accent": Color("ffb88a"), "lit": 0.95, "spark": "snow", "glass": 0.45, "music": "res://music/lofi.mp3", "gain": 10.0,
 		"mote": {"col": Color("ffd9a0"), "vel": Vector2(3, -5), "size": Vector2(1.0, 2.0), "shape": "dot", "sway": 6.0}},
 	{"name": "Dark fantasy", "gems": ["6fd0ff", "d9a441", "9b3df0", "3fa86b", "d1243c", "3a4fd8", "d8692b"],
-		"block": "obsidian", "clear": "burn", "accent": Color("ff4b5c"), "lit": 1.05, "spark": "ember", "glass": 0.45, "music": "res://music/dark.ogg",
+		"block": "obsidian", "clear": "burn", "accent": Color("ff4b5c"), "lit": 1.05, "spark": "ember", "glass": 0.45, "music": "res://music/dark.ogg", "gain": 8.5,
 		"mote": {"col": Color("1a0508"), "vel": Vector2(45, -4), "size": Vector2(4.0, 7.0), "shape": "bat", "sway": 25.0}},
 	{"name": "Synthwave", "gems": ["00f0ff", "fff200", "bf40ff", "39ff14", "ff2079", "2e6bff", "ff8c00"],
-		"block": "neon", "clear": "glitch", "accent": Color("ff4fd8"), "lit": 1.2, "spark": "star", "glass": 0.45, "music": "res://music/synthwave.ogg",
+		"block": "neon", "clear": "glitch", "accent": Color("ff4fd8"), "lit": 1.2, "spark": "star", "glass": 0.45, "music": "res://music/synthwave.ogg", "gain": -5.5,
 		"mote": {"col": Color("ff9be8"), "vel": Vector2(0, -14), "size": Vector2(1.0, 2.0), "shape": "dot", "sway": 0.0}},
 	{"name": "Japón samurái", "gems": ["7fd3c8", "e8c46a", "9c6bd1", "7fbf5a", "d8433c", "3f6fb5", "e88b4a"],
-		"block": "lacquer", "clear": "slash", "accent": Color("ff7a6b"), "lit": 1.0, "spark": "petal", "glass": 0.5, "music": "res://music/samurai.ogg",
+		"block": "lacquer", "clear": "slash", "accent": Color("ff7a6b"), "lit": 1.0, "spark": "petal", "glass": 0.5, "music": "res://music/samurai.ogg", "gain": 10.0,
 		"mote": {"col": Color("ffc0d3"), "vel": Vector2(-28, 30), "size": Vector2(3.0, 5.0), "shape": "petal", "sway": 22.0}},
 	{"name": "Manga", "gems": ["32c5ff", "ffd23f", "b65cff", "4cd964", "ff3b3b", "3a6bff", "ff8a2a"],
-		"block": "cel", "clear": "ink", "accent": Color("ff3b3b"), "lit": 1.05, "spark": "star", "glass": 0.72, "music": "res://music/manga.ogg",
+		"block": "cel", "clear": "ink", "accent": Color("ff3b3b"), "lit": 1.05, "spark": "star", "glass": 0.72, "music": "res://music/manga.ogg", "gain": -3.5,
 		"mote": {"col": Color("ff3b3b"), "vel": Vector2(0, -8), "size": Vector2(3.0, 6.0), "shape": "star4", "sway": 0.0}},
 	{"name": "Cielo de ballenas", "gems": ["7fdcff", "ffe08a", "b9a6ff", "8fe3b0", "ff9eb5", "7fa6ff", "ffc28a"],
-		"block": "cloud", "clear": "puff", "accent": Color("6fb8ff"), "lit": 1.0, "spark": "snow", "glass": 0.62, "music": "res://music/whales.ogg",
+		"block": "cloud", "clear": "puff", "accent": Color("6fb8ff"), "lit": 1.0, "spark": "snow", "glass": 0.62, "music": "res://music/whales.ogg", "gain": 0.0,
 		"mote": {"col": Color("3c465c"), "vel": Vector2(38, -3), "size": Vector2(3.0, 6.0), "shape": "bird", "sway": 8.0}},
 	{"name": "Espacio profundo", "gems": ["38d6ff", "ffd166", "c77dff", "5cf2a5", "ff4f8b", "4d6bff", "ff9f43"],
-		"block": "crystal", "clear": "warp", "accent": Color("c9a2ff"), "lit": 1.0, "spark": "star", "glass": 0.45, "music": "res://music/space.ogg",
+		"block": "crystal", "clear": "warp", "accent": Color("c9a2ff"), "lit": 1.0, "spark": "star", "glass": 0.45, "music": "res://music/space.ogg", "gain": -5.0,
 		"mote": {"col": Color("c8d4ff"), "vel": Vector2(6, -3), "size": Vector2(1.0, 2.2), "shape": "dot", "sway": 0.0}},
 	{"name": "Abismo marino", "gems": ["3ef0e0", "f5e6c8", "8a7dff", "45e08a", "ff6f91", "2f7bff", "ffb067"],
-		"block": "jelly", "clear": "pop", "accent": Color("6ff3ff"), "lit": 1.08, "spark": "bubble", "glass": 0.45, "music": "res://music/abyss.ogg",
+		"block": "jelly", "clear": "pop", "accent": Color("6ff3ff"), "lit": 1.08, "spark": "bubble", "glass": 0.45, "music": "res://music/abyss.ogg", "gain": 0.0,
 		"mote": {"col": Color("a8f0ff"), "vel": Vector2(0, -38), "size": Vector2(2.0, 5.5), "shape": "ring", "sway": 12.0}},
 ]
 # SRS wall kicks; y positivo = arriba (se invierte al aplicarlo)
@@ -307,6 +307,7 @@ var players: Array = []
 var music_p: Array = []
 var amb_p: Array = []
 var asset_task := -1
+var music_lp: AudioEffectLowPassFilter
 var intro_on := false
 
 
@@ -1061,6 +1062,13 @@ func _update_life(delta: float) -> void:
 		sp[1] += delta / 0.6
 	sparkles = sparkles.filter(func(sp): return sp[1] < 1.0)
 	bg_pulse = maxf(0.0, bg_pulse - delta * 1.2)
+	# música apagada en pausa o con un menú abierto; con peligro se va cerrando poco a poco
+	var cut := 20000.0
+	if state == "paused" or modal != null:
+		cut = 700.0
+	elif state == "playing":
+		cut = lerpf(20000.0, 2200.0, danger)
+	music_lp.cutoff_hz = lerpf(music_lp.cutoff_hz, cut, minf(1.0, delta * 4.0))
 
 
 func _notification(what: int) -> void:
@@ -1210,7 +1218,7 @@ func _clear_cell(t: String, r: Rect2, k: float, c: int, row: int) -> void:
 				view.draw_rect(Rect2(ctr - r.size * sc / 2.0, r.size * sc), Color(0, 0, 0, 1.0 - k), false, 3.0)
 		"puff":  # ballenas: se hincha como una nube y se desvanece
 			var sc := 1.0 + 0.7 * k
-			_gem(t, Rect2(ctr - r.size * sc / 2.0, r.size * sc), Color(1.0 + k, 1.0 + k, 1.0 + k, 1.0 - k))
+			_gem(t, Rect2(ctr - r.size * sc / 2.0, r.size * sc), Color(1.0 + 0.4 * k, 1.0 + 0.4 * k, 1.0 + 0.4 * k, 1.0 - k))
 		"warp":  # espacio: se estira como una estrella en hiperespacio
 			var wv := s * (1.0 + 4.0 * k)
 			var hv := s * (1.0 - 0.85 * k)
@@ -1935,7 +1943,7 @@ func _layout() -> void:
 	ui["scene"].position = Vector2(24, vs.y - 40)
 	bg_tex.position = Vector2.ZERO
 	bg_tex.size = vs
-	bg_vp.size = Vector2i(maxi(1, int(vs.x * 0.5)), maxi(1, int(vs.y * 0.5)))
+	bg_vp.size = Vector2i(maxi(1, int(vs.x * 0.7)), maxi(1, int(vs.y * 0.7)))
 	bg_rect.size = Vector2(bg_vp.size)
 	bg_mat.set_shader_parameter("aspect", vs.x / vs.y)
 	bg_mat.set_shader_parameter("res", Vector2(bg_vp.size))
@@ -2002,8 +2010,13 @@ func _update_background(delta: float) -> void:
 			g = 1.0 - bg_mix
 		if i == scene_b and fading:
 			g = bg_mix
+		# los estilos que no suenan se pausan para no decodificar 16 pistas a la vez
+		for pl in [music_p[i], amb_p[i]]:
+			if pl:
+				pl.stream_paused = g <= 0.001
 		if music_p[i]:
-			music_p[i].volume_db = linear_to_db(maxf(g, 0.0001)) - 9.0
+			# "gain" iguala el volumen de las canciones (medido: había hasta 20 dB de diferencia)
+			music_p[i].volume_db = linear_to_db(maxf(g, 0.0001)) - 9.0 + float(THEMES[i]["gain"])
 		if amb_p[i]:
 			amb_p[i].volume_db = linear_to_db(maxf(g, 0.0001)) - 13.0
 
@@ -2463,6 +2476,11 @@ func _setup_buses() -> void:
 			var i := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, b)
 			AudioServer.set_bus_send(i, "Master")
+	# filtro de la música (se cierra en la pausa y con el peligro) y limitador para que nada sature
+	music_lp = AudioEffectLowPassFilter.new()
+	music_lp.cutoff_hz = 20000.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Music"), music_lp)
+	AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
 
 
 func _tone(buf: PackedFloat32Array, sr: int, f: float, d: float, wave: int, v: float, when: float, slide: float, decay := 2.0) -> void:
@@ -2551,18 +2569,27 @@ func _gen_assets() -> void:
 	for i in THEMES.size():
 		if i != scene_a:
 			order.append(i)
+	# orden: audio del estilo actual, luego las gemas de todos (para que cambiar de estilo no tenga que
+	# esperarlas) y por último el audio del resto. Todo lo pesado se hace aquí, fuera del hilo principal.
+	_load_audio(scene_a)
 	for i in order:
-		_audio_ready.call_deferred(i, _amb_buf(i))
 		if i != scene_a:
 			_gems_ready.call_deferred(i, _theme_images(i))
+	for i in order:
+		if i != scene_a:
+			_load_audio(i)
 
 
-func _audio_ready(i: int, abuf: PackedFloat32Array) -> void:
-	# canción del estilo (archivo CC0 en res://music) y su sonido de ambiente sintetizado
+func _load_audio(i: int) -> void:
 	var song: AudioStream = load(THEMES[i]["music"])
 	if song and "loop" in song:
 		song.loop = true
-	for spec in [[music_p, song, "Music"], [amb_p, _wav(abuf, ASR, true), "Ambient"]]:
+	_audio_ready.call_deferred(i, song, _wav(_amb_buf(i), ASR, true))
+
+
+func _audio_ready(i: int, song: AudioStream, amb_stream: AudioStreamWAV) -> void:
+	# canción del estilo (archivo CC0 en res://music) y su sonido de ambiente sintetizado
+	for spec in [[music_p, song, "Music"], [amb_p, amb_stream, "Ambient"]]:
 		if spec[1] == null:
 			continue
 		var p := AudioStreamPlayer.new()

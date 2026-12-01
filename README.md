@@ -13,20 +13,24 @@ Puzzle de gemas que caen, hecho con **Godot 4.7**. Encaja las piezas, completa l
 - Retardo de bloqueo de 500 ms (hasta 15 reinicios), DAS/ARR ajustados para juego competitivo.
 - Puntuación por líneas (×nivel), combos con tono que sube, *back-to-back* (×1,5), bonus de tablero limpio, caída suave y rápida, 20 niveles de velocidad.
 - Gemas con bisel, brillo especular y resplandor HDR; estela en la caída rápida, destello al asentar, pausa de impacto y vibración en los golpes grandes; marcador que sube rodando.
-- **Cinco ambientes** que cambian solos cada 40 s con fundido (`B` para pasar al siguiente). Cada uno cambia el fondo, la paleta de gemas, las chispas, las motas que flotan por la pantalla, el color de la interfaz, la música y el sonido de fondo:
-  - Nebulosa: polvo estelar y zumbido espacial.
-  - Aurora boreal: nieve, gemas de hielo y viento.
-  - Ocaso en mar abierto: brasas, tonos cálidos y olas.
-  - Abismo marino: burbujas, gemas perladas y profundidad.
-  - Ciudad bajo la lluvia: neón, lluvia y música lo-fi.
+- **Ocho estilos** que cambian solos cada 40 s con fundido (`B` para pasar al siguiente, o fija uno en Ajustes). Cada uno cambia la escena animada del fondo, la canción, el sonido de ambiente, la paleta de gemas, las chispas, las motas que vuelan por la pantalla y el color de la interfaz:
+  - **Lo-fi nocturno:** ventana con lluvia, ciudad con ventanas que se encienden, gato en el alféizar y planta.
+  - **Dark fantasy:** castillo con velas, luna roja, niebla, árboles muertos y murciélagos.
+  - **Synthwave:** sol a rayas, rejilla de neón que avanza, montañas y palmeras.
+  - **Japón samurái:** Fuji, pagoda, torii, samurái con capa, cerezo y pétalos con campanillas de viento.
+  - **Manga:** líneas de velocidad, tramas y viñetas entintadas con cigarras de fondo.
+  - **Cielo de ballenas:** ballenas entre nubes, isla flotante con cascada, pájaros y cantos de ballena.
+  - **Espacio profundo:** nebulosa, planeta con anillos y estrellas fugaces.
+  - **Abismo marino:** medusas que laten, cáusticas y burbujas.
+- **Música real con licencia CC0** de OpenGameArt, una canción por estilo (lista en `music/CREDITS.md`).
 - **Vida en pantalla:** el fondo se acelera con el nivel y se ilumina al completar líneas; un barrido de luz recorre la pila y salen destellos sobre las gemas; cuando la pila llega arriba la pantalla se tiñe de rojo, el pozo late y suena un corazón.
 - **T-spins** con la regla de las tres esquinas (completos y mini), con sus puntos y su *back-to-back*.
 - **22 logros**, 4 de ellos ocultos, con aviso al desbloquearlos y pantalla para verlos.
 - **Resumen al terminar:** tiempo, piezas por segundo, combo máximo, cuádruples, T-spins y distancia a tu récord.
-- **Mejores partidas:** las 10 mejores con fecha y ambiente.
-- **Ajustes** guardados en disco: volúmenes por separado; DAS y ARR; vibración del mando; ambiente fijo o automático; pieza fantasma; número de piezas siguientes; modo daltónico con un símbolo en cada gema; reducir efectos; vibración de pantalla; pantalla completa; teclas reasignables; español o inglés.
+- **Mejores partidas:** las 10 mejores con fecha y estilo.
+- **Ajustes** guardados en disco: volúmenes por separado; DAS y ARR; vibración del mando; estilo fijo o automático; pieza fantasma; número de piezas siguientes; modo daltónico con un símbolo en cada gema; reducir efectos; vibración de pantalla; pantalla completa; teclas reasignables; español o inglés.
 - Icono propio y pantalla de marca al arrancar.
-- Paneles de cristal esmerilado; todo el sonido se sintetiza al arrancar.
+- Paneles de cristal esmerilado; los efectos y los sonidos de ambiente se sintetizan al arrancar.
 - Mando compatible (cruceta, A/B para girar, gatillos para reservar, Start para pausa).
 - Récord guardado en disco. Se pausa sola si cambias de ventana.
 

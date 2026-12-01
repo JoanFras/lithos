@@ -26,30 +26,33 @@ const SHAPES := {
 }
 const TYPES := ["I", "O", "T", "S", "Z", "J", "L"]
 const GRAY := Color("566074")
-# Cada ambiente: nombre, gemas (orden I O T S Z J L), acento, brillo, chispas y motas.
+# Cada estilo: nombre, gemas (orden I O T S Z J L), acento, brillo, chispas, motas, opacidad del cristal y canción.
+# El índice coincide con la escena del shader del fondo.
 const THEMES := [
-	{"name": "Nebulosa", "gems": ["38d6ff", "ffd166", "c77dff", "5cf2a5", "ff4f8b", "4d6bff", "ff9f43"],
-		"accent": Color("c9a2ff"), "lit": 1.0, "spark": "star",
+	{"name": "Lo-fi nocturno", "gems": ["9ad7e8", "f6d68e", "c3a6e8", "a8dcb0", "f2a1a8", "8fa8e0", "f5b98a"],
+		"accent": Color("ffb88a"), "lit": 0.95, "spark": "snow", "glass": 0.45, "music": "res://music/lofi.mp3",
+		"mote": {"col": Color("ffd9a0"), "vel": Vector2(3, -5), "size": Vector2(1.0, 2.0), "shape": "dot", "sway": 6.0}},
+	{"name": "Dark fantasy", "gems": ["6fd0ff", "d9a441", "9b3df0", "3fa86b", "d1243c", "3a4fd8", "d8692b"],
+		"accent": Color("ff4b5c"), "lit": 1.05, "spark": "ember", "glass": 0.45, "music": "res://music/dark.ogg",
+		"mote": {"col": Color("1a0508"), "vel": Vector2(45, -4), "size": Vector2(4.0, 7.0), "shape": "bat", "sway": 25.0}},
+	{"name": "Synthwave", "gems": ["00f0ff", "fff200", "bf40ff", "39ff14", "ff2079", "2e6bff", "ff8c00"],
+		"accent": Color("ff4fd8"), "lit": 1.2, "spark": "star", "glass": 0.45, "music": "res://music/synthwave.ogg",
+		"mote": {"col": Color("ff9be8"), "vel": Vector2(0, -14), "size": Vector2(1.0, 2.0), "shape": "dot", "sway": 0.0}},
+	{"name": "Japón samurái", "gems": ["7fd3c8", "e8c46a", "9c6bd1", "7fbf5a", "d8433c", "3f6fb5", "e88b4a"],
+		"accent": Color("ff7a6b"), "lit": 1.0, "spark": "petal", "glass": 0.5, "music": "res://music/samurai.ogg",
+		"mote": {"col": Color("ffc0d3"), "vel": Vector2(-28, 30), "size": Vector2(3.0, 5.0), "shape": "petal", "sway": 22.0}},
+	{"name": "Manga", "gems": ["32c5ff", "ffd23f", "b65cff", "4cd964", "ff3b3b", "3a6bff", "ff8a2a"],
+		"accent": Color("ff3b3b"), "lit": 1.05, "spark": "star", "glass": 0.72, "music": "res://music/manga.ogg",
+		"mote": {"col": Color("ff3b3b"), "vel": Vector2(0, -8), "size": Vector2(3.0, 6.0), "shape": "star4", "sway": 0.0}},
+	{"name": "Cielo de ballenas", "gems": ["7fdcff", "ffe08a", "b9a6ff", "8fe3b0", "ff9eb5", "7fa6ff", "ffc28a"],
+		"accent": Color("6fb8ff"), "lit": 1.0, "spark": "snow", "glass": 0.62, "music": "res://music/whales.ogg",
+		"mote": {"col": Color("3c465c"), "vel": Vector2(38, -3), "size": Vector2(3.0, 6.0), "shape": "bird", "sway": 8.0}},
+	{"name": "Espacio profundo", "gems": ["38d6ff", "ffd166", "c77dff", "5cf2a5", "ff4f8b", "4d6bff", "ff9f43"],
+		"accent": Color("c9a2ff"), "lit": 1.0, "spark": "star", "glass": 0.45, "music": "res://music/space.ogg",
 		"mote": {"col": Color("c8d4ff"), "vel": Vector2(6, -3), "size": Vector2(1.0, 2.2), "shape": "dot", "sway": 0.0}},
-	{"name": "Aurora boreal", "gems": ["8ff3ff", "f4efc4", "b9a6ff", "6dffb0", "ff8fb1", "5fa8ff", "ffc38a"],
-		"accent": Color("7dffc4"), "lit": 1.05, "spark": "snow",
-		"mote": {"col": Color("ffffff"), "vel": Vector2(10, 32), "size": Vector2(1.4, 3.2), "shape": "dot", "sway": 14.0}},
-	{"name": "Ocaso en mar abierto", "gems": ["4fd1c5", "ffcf5c", "d1557a", "9bd65b", "ff5e3a", "6a5acd", "ff9636"],
-		"accent": Color("ffb36b"), "lit": 1.0, "spark": "ember",
-		"mote": {"col": Color("ffb36b"), "vel": Vector2(6, -24), "size": Vector2(1.0, 2.4), "shape": "dot", "sway": 10.0}},
 	{"name": "Abismo marino", "gems": ["3ef0e0", "f5e6c8", "8a7dff", "45e08a", "ff6f91", "2f7bff", "ffb067"],
-		"accent": Color("6ff3ff"), "lit": 1.08, "spark": "bubble",
+		"accent": Color("6ff3ff"), "lit": 1.08, "spark": "bubble", "glass": 0.45, "music": "res://music/abyss.ogg",
 		"mote": {"col": Color("a8f0ff"), "vel": Vector2(0, -38), "size": Vector2(2.0, 5.5), "shape": "ring", "sway": 12.0}},
-	{"name": "Ciudad bajo la lluvia", "gems": ["00f0ff", "fff200", "bf40ff", "39ff14", "ff2079", "2e6bff", "ff8c00"],
-		"accent": Color("ff5fb4"), "lit": 1.18, "spark": "rain",
-		"mote": {"col": Color("a9bcff"), "vel": Vector2(-70, 560), "size": Vector2(1.0, 1.4), "shape": "streak", "sway": 0.0}},
-]
-const MUSIC := [
-	{"chords": [[146.83, 220.0, 261.63], [116.54, 174.61, 261.63], [130.81, 196.0, 293.66], [110.0, 164.81, 246.94]], "seg": 3.2, "mul": 2.0, "wave": 0, "arp": 4},
-	{"chords": [[164.81, 246.94, 369.99], [130.81, 196.0, 329.63], [146.83, 220.0, 369.99], [123.47, 185.0, 293.66]], "seg": 2.8, "mul": 4.0, "wave": 1, "arp": 8},
-	{"chords": [[220.0, 277.18, 329.63], [185.0, 220.0, 277.18], [146.83, 185.0, 220.0], [164.81, 207.65, 246.94]], "seg": 2.4, "mul": 2.0, "wave": 1, "arp": 8},
-	{"chords": [[130.81, 155.56, 196.0], [103.83, 130.81, 155.56], [155.56, 196.0, 233.08], [116.54, 146.83, 174.61]], "seg": 4.0, "mul": 2.0, "wave": 0, "arp": 3},
-	{"chords": [[220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63], [146.83, 174.61, 220.0, 261.63], [164.81, 207.65, 246.94, 293.66]], "seg": 2.2, "mul": 2.0, "wave": 2, "arp": 8},
 ]
 # SRS wall kicks; y positivo = arriba (se invierte al aplicarlo)
 const K_JLSTZ := {
@@ -87,7 +90,7 @@ const KEY_GLYPHS := {"Left": "←", "Right": "→", "Up": "↑", "Down": "↓", 
 const HELP := [
 	["left right", "Mover"], ["soft", "Caída suave"], ["rot_cw", "Girar"], ["rot_ccw", "Girar al revés"],
 	["hard", "Caída rápida"], ["hold", "Reservar"], ["pause", "Pausa"], ["mute", "Sonido"],
-	["bg", "Cambiar ambiente"], ["fullscreen", "Pantalla completa"],
+	["bg", "Cambiar estilo"], ["fullscreen", "Pantalla completa"],
 ]
 # [id, nombre, descripción, oculto]
 const ACH := [
@@ -106,7 +109,7 @@ const ACH := [
 	["score50k", "Cincuenta mil", "Consigue 50.000 puntos en una partida.", false],
 	["score200k", "Leyenda", "Consigue 200.000 puntos en una partida.", false],
 	["nohold", "Sin red", "Haz 40 líneas sin usar la reserva.", false],
-	["tour", "Viajero", "Recorre los cinco ambientes en una misma partida.", false],
+	["tour", "Viajero", "Recorre todos los estilos en una misma partida.", false],
 	["drops", "Martillo", "Haz 500 caídas rápidas en total.", false],
 	["games", "Constante", "Juega 10 partidas.", false],
 	["marathon", "Maratón", "Juega 10 minutos seguidos sin pausar.", true],
@@ -125,10 +128,10 @@ const TSPIN_NAMES := ["T-SPIN", "T-SPIN SIMPLE", "T-SPIN DOBLE", "T-SPIN TRIPLE"
 # Textos en inglés; la clave es el texto en español.
 const EN := {
 	"RESERVA": "HOLD", "SIGUIENTES": "NEXT", "CONTROLES": "CONTROLS", "PUNTOS": "SCORE",
-	"NIVEL": "LEVEL", "LÍNEAS": "LINES", "RÉCORD": "BEST", "AMBIENTE": "AMBIENCE",
+	"NIVEL": "LEVEL", "LÍNEAS": "LINES", "RÉCORD": "BEST", "ESTILO": "STYLE",
 	"Mover": "Move", "Caída suave": "Soft drop", "Girar": "Rotate", "Girar al revés": "Rotate back",
 	"Caída rápida": "Hard drop", "Reservar": "Hold", "Pausa": "Pause", "Sonido": "Sound",
-	"Cambiar ambiente": "Change ambience", "Pantalla completa": "Fullscreen",
+	"Cambiar estilo": "Change style", "Pantalla completa": "Fullscreen",
 	"Mover a la izquierda": "Move left", "Mover a la derecha": "Move right",
 	"Nebulosa": "Nebula", "Aurora boreal": "Northern lights", "Ocaso en mar abierto": "Sunset at sea",
 	"Abismo marino": "Deep sea", "Ciudad bajo la lluvia": "City in the rain",
@@ -145,7 +148,7 @@ const EN := {
 	"CERRAR  (Esc)": "CLOSE  (Esc)", "SONIDO": "SOUND", "Música": "Music", "Efectos": "Effects",
 	"Sonido de ambiente": "Ambient sound", "CONTROL": "CONTROL", "Retardo al mantener (DAS)": "Hold delay (DAS)",
 	"Velocidad de repetición (ARR)": "Repeat rate (ARR)", "Vibración del mando": "Controller vibration",
-	"PANTALLA": "DISPLAY", "JUEGO": "GAME", "Ambiente": "Ambience", "Automático (cambia cada 40 s)": "Automatic (every 40 s)",
+	"PANTALLA": "DISPLAY", "JUEGO": "GAME", "Estilo": "Style", "Automático (cambia cada 40 s)": "Automatic (every 40 s)",
 	"Vibración de pantalla": "Screen shake", "Pieza fantasma": "Ghost piece", "Piezas siguientes": "Next pieces",
 	"Reducir efectos": "Reduce effects", "Modo daltónico (símbolos)": "Colour-blind mode (symbols)", "Idioma": "Language",
 	"TECLAS  ·  pulsa una para cambiarla": "KEYS  ·  click one to change it", "Pulsa una tecla…": "Press a key…",
@@ -165,7 +168,7 @@ const EN := {
 	"Cincuenta mil": "Fifty grand", "Consigue 50.000 puntos en una partida.": "Score 50,000 points in one game.",
 	"Leyenda": "Legend", "Consigue 200.000 puntos en una partida.": "Score 200,000 points in one game.",
 	"Sin red": "No safety net", "Haz 40 líneas sin usar la reserva.": "Clear 40 lines without using hold.",
-	"Viajero": "Traveller", "Recorre los cinco ambientes en una misma partida.": "See all five ambiences in one game.",
+	"Viajero": "Traveller", "Recorre todos los estilos en una misma partida.": "See every style in one game.",
 	"Martillo": "Hammer", "Haz 500 caídas rápidas en total.": "Make 500 hard drops in total.",
 	"Constante": "Dedicated", "Juega 10 partidas.": "Play 10 games.",
 	"Maratón": "Marathon", "Juega 10 minutos seguidos sin pausar.": "Play 10 minutes straight without pausing.",
@@ -270,7 +273,7 @@ var mcell := 24.0
 var board_pos := Vector2.ZERO
 var hold_center := Vector2.ZERO
 var next_origin := Vector2.ZERO
-var gem_tex: Array = [{}, {}, {}, {}, {}]
+var gem_tex: Array = []
 var gray_tex: ImageTexture
 var view: Node2D
 var fx: Node2D
@@ -301,8 +304,8 @@ var toasts: Array = []
 var toast_busy := false
 var sfx := {}
 var players: Array = []
-var music_p: Array = [null, null, null, null, null]
-var amb_p: Array = [null, null, null, null, null]
+var music_p: Array = []
+var amb_p: Array = []
 var asset_task := -1
 var intro_on := false
 
@@ -320,7 +323,13 @@ func _ready() -> void:
 	scene_b = scene_a
 	_build_background()
 	_build_env()
-	amb = _additive_layer(_draw_amb)
+	amb = Node2D.new()  # mezcla normal: hay motas oscuras (murciélagos, pájaros)
+	add_child(amb)
+	amb.draw.connect(_draw_amb)
+	for i in THEMES.size():
+		gem_tex.append({})
+		music_p.append(null)
+		amb_p.append(null)
 	for k in ["well", "hold", "stats", "next", "help"]:
 		panels[k] = _glass_panel(0.5 if k == "well" else 0.45)
 	view = Node2D.new()
@@ -1332,12 +1341,34 @@ func _draw_amb() -> void:
 	for mo: Mote in motes:
 		var md: Dictionary = THEMES[mo.theme]["mote"]
 		var c: Color = md["col"]
-		var a := sin(PI * mo.prog) * 0.55
+		var a := sin(PI * mo.prog) * 0.6
 		var hc := Color(c.r * 1.3, c.g * 1.3, c.b * 1.3, a)
+		var t := Time.get_ticks_msec() / 1000.0
+		var s := mo.size
 		match md["shape"]:
-			"ring": amb.draw_arc(mo.pos, mo.size, 0.0, TAU, 12, hc, 1.0)
-			"streak": amb.draw_line(mo.pos, mo.pos - mo.vel * 0.035, Color(hc, a * 0.45), mo.size)
-			_: amb.draw_circle(mo.pos, mo.size * (0.8 + 0.2 * sin(mo.prog * 20.0 + mo.phase)), hc)
+			"ring": amb.draw_arc(mo.pos, s, 0.0, TAU, 12, hc, 1.0)
+			"streak": amb.draw_line(mo.pos, mo.pos - mo.vel * 0.035, Color(hc, a * 0.45), s)
+			"petal":
+				# pétalo que gira mientras cae
+				var rot := mo.phase + mo.prog * 9.0
+				var pts := PackedVector2Array()
+				for k in 8:
+					var ang := TAU * k / 8.0
+					var v := Vector2(cos(ang) * s, sin(ang) * s * maxf(0.2, 0.45 * absf(cos(rot * 0.7))))
+					pts.append(mo.pos + v.rotated(rot))
+				amb.draw_colored_polygon(pts, Color(c, a * 1.3))
+			"bat", "bird":
+				# alas que aletean: una V que se abre y se cierra
+				var flap := sin(t * (14.0 if md["shape"] == "bat" else 6.0) + mo.phase)
+				var wing := Vector2(s, -s * 0.6 * flap)
+				var col := Color(c, minf(1.0, a * 1.6))
+				var pts2 := PackedVector2Array([mo.pos - Vector2(wing.x, wing.y), mo.pos + Vector2(-s * 0.3, s * 0.25 if md["shape"] == "bat" else 0.0), mo.pos, mo.pos + Vector2(s * 0.3, s * 0.25 if md["shape"] == "bat" else 0.0), mo.pos + Vector2(wing.x, -wing.y)])
+				amb.draw_polyline(pts2, col, 1.6 if md["shape"] == "bird" else 2.2)
+			"star4":
+				var k4 := s * (0.6 + 0.4 * sin(mo.prog * PI))
+				amb.draw_line(mo.pos - Vector2(k4, 0), mo.pos + Vector2(k4, 0), Color(c, a), 1.5)
+				amb.draw_line(mo.pos - Vector2(0, k4), mo.pos + Vector2(0, k4), Color(c, a), 1.5)
+			_: amb.draw_circle(mo.pos, s * (0.8 + 0.2 * sin(mo.prog * 20.0 + mo.phase)), hc)
 
 
 func _gem_image(c: Color, s: int) -> Image:
@@ -1507,7 +1538,7 @@ func _apply_texts() -> void:
 		ui["help_v"][i].text = _t(HELP[i][1])
 	_refresh_help()
 	if ui.has("scene") and ui["scene"].text != "":
-		ui["scene"].text = _t("AMBIENTE") + "  ·  " + _t(THEMES[scene_b]["name"]).to_upper()
+		ui["scene"].text = _t("ESTILO") + "  ·  " + _t(THEMES[scene_b]["name"]).to_upper()
 
 
 func _key_name(action: String) -> String:
@@ -1765,7 +1796,7 @@ func _next_scene(target := -1) -> void:
 
 func _show_scene_name() -> void:
 	var l: Label = ui["scene"]
-	l.text = _t("AMBIENTE") + "  ·  " + _t(THEMES[scene_b]["name"]).to_upper()
+	l.text = _t("ESTILO") + "  ·  " + _t(THEMES[scene_b]["name"]).to_upper()
 	l.modulate.a = 1.0
 	var tw := create_tween()
 	tw.tween_interval(5.0)
@@ -1797,7 +1828,11 @@ func _update_background(delta: float) -> void:
 	bg_mat.set_shader_parameter("scene_a", float(scene_a))
 	bg_mat.set_shader_parameter("scene_b", float(scene_b))
 	bg_mat.set_shader_parameter("mix_t", bg_mix)
-	# música y sonido de fondo siguen al ambiente con el mismo fundido
+	# los fondos claros (manga, ballenas) piden un cristal más opaco para que el texto se lea
+	var glass := lerpf(float(THEMES[scene_a]["glass"]), float(THEMES[scene_b]["glass"]), bg_mix)
+	for k in panels:
+		panels[k].material.set_shader_parameter("tint", Color(0.04, 0.06, 0.11, glass + (0.05 if k == "well" else 0.0)))
+	# música y sonido de fondo siguen al estilo con el mismo fundido
 	for i in THEMES.size():
 		var g := 0.0
 		if i == scene_a:
@@ -1998,7 +2033,7 @@ func _open_settings() -> void:
 	_slider(left, "Velocidad de repetición (ARR)", "arr", 0.0, 80.0, 1.0, ms)
 	_toggle(left, "Vibración del mando", "vibration")
 	_section(left, "PANTALLA")
-	var h := _row(left, "Ambiente")
+	var h := _row(left, "Estilo")
 	var opt := OptionButton.new()
 	opt.focus_mode = Control.FOCUS_NONE
 	opt.add_item(_t("Automático (cambia cada 40 s)"), 0)
@@ -2135,7 +2170,7 @@ func _open_history() -> void:
 	grid.add_theme_constant_override("h_separation", 28)
 	grid.add_theme_constant_override("v_separation", 8)
 	box.add_child(grid)
-	for head in ["#", "Puntos", "Líneas", "Nivel", "Ambiente", "Fecha"]:
+	for head in ["#", "Puntos", "Líneas", "Nivel", "Estilo", "Fecha"]:
 		var l := Label.new()
 		l.text = _t(head).to_upper()
 		l.theme_type_variation = "SectionLabel"
@@ -2348,21 +2383,27 @@ func _build_audio() -> void:
 
 
 func _gen_assets() -> void:
-	# hilo de fondo: primero la música del ambiente actual, luego el resto
+	# hilo de fondo: primero el estilo actual, luego el resto (sonido de ambiente y gemas)
 	var order := [scene_a]
 	for i in THEMES.size():
 		if i != scene_a:
 			order.append(i)
 	for i in order:
-		_audio_ready.call_deferred(i, _music_buf(i), _amb_buf(i))
+		_audio_ready.call_deferred(i, _amb_buf(i))
 		if i != scene_a:
 			_gems_ready.call_deferred(i, _theme_images(i))
 
 
-func _audio_ready(i: int, mbuf: PackedFloat32Array, abuf: PackedFloat32Array) -> void:
-	for spec in [[music_p, mbuf, "Music"], [amb_p, abuf, "Ambient"]]:
+func _audio_ready(i: int, abuf: PackedFloat32Array) -> void:
+	# canción del estilo (archivo CC0 en res://music) y su sonido de ambiente sintetizado
+	var song: AudioStream = load(THEMES[i]["music"])
+	if song and "loop" in song:
+		song.loop = true
+	for spec in [[music_p, song, "Music"], [amb_p, _wav(abuf, ASR, true), "Ambient"]]:
+		if spec[1] == null:
+			continue
 		var p := AudioStreamPlayer.new()
-		p.stream = _wav(spec[1], ASR, true)
+		p.stream = spec[1]
 		p.volume_db = -80.0
 		p.bus = spec[2]
 		add_child(p)
@@ -2381,36 +2422,10 @@ func _normalize(buf: PackedFloat32Array, rms_target: float) -> void:
 			buf[i] *= k
 
 
-func _music_buf(i: int) -> PackedFloat32Array:
-	# pad de acordes con arpegio; las colas se solapan para que el bucle cierre sin corte
-	var mu: Dictionary = MUSIC[i]
-	var chords: Array = mu["chords"]
-	var seg: float = mu["seg"]
-	var buf := PackedFloat32Array()
-	buf.resize(int(seg * chords.size() * ASR))
-	var arp := [0, 1, 2, 1, 2, 3, 0, 1]
-	var an: int = mu["arp"]
-	for ci in chords.size():
-		var chord: Array = chords[ci]
-		var start := int(ci * seg * ASR)
-		var n := int((seg + 0.8) * ASR)
-		for f in chord:
-			var ff: float = f
-			for k in n:
-				var t := float(k) / ASR
-				var env := minf(1.0, t / 0.9) * clampf((seg + 0.8 - t) / 1.2, 0.0, 1.0)
-				var ph := TAU * ff * t
-				buf[(start + k) % buf.size()] += (sin(ph) + 0.25 * sin(ph * 2.003)) * 0.04 * env
-		for k in an:
-			var note: float = chord[arp[k % 8] % chord.size()]
-			_tone(buf, ASR, note * float(mu["mul"]), 0.6, int(mu["wave"]), 0.05, ci * seg + k * seg / an, 0, 3.0)
-	_normalize(buf, 0.12)
-	return buf
-
-
 func _amb_buf(i: int) -> PackedFloat32Array:
-	# texturas de ruido filtrado: espacio, viento, olas, profundidad y lluvia
-	var L := 6 * ASR
+	# sonido de fondo de cada estilo, hecho con ruido filtrado: lluvia y vinilo, viento y fuego,
+	# zumbido, viento con campanillas, cigarras, viento con cantos de ballena, espacio y profundidad
+	var L := 8 * ASR
 	var F := int(0.4 * ASR)
 	var buf := PackedFloat32Array()
 	buf.resize(L + F)
@@ -2424,31 +2439,52 @@ func _amb_buf(i: int) -> PackedFloat32Array:
 		var s := 0.0
 		match i:
 			0:
-				lp += (w - lp) * 0.01
-				s = (sin(TAU * 55.0 * t) * 0.5 + sin(TAU * 82.5 * t + sin(t * 0.7)) * 0.3) * (0.6 + 0.4 * sin(TAU * t / 6.0)) * 0.05 + lp
+				lp += (w - lp) * 0.3
+				s = (w - lp) * 0.6 + (2.5 if rng.randf() < 0.0004 else 0.0)
 			1:
-				var cut := 0.02 + 0.04 * (0.5 + 0.5 * sin(TAU * t / 6.0))
+				var cut := 0.02 + 0.04 * (0.5 + 0.5 * sin(TAU * t / 8.0))
 				lp += (w - lp) * cut
 				lp2 += (lp - lp2) * cut
-				s = lp2 * (0.6 + 0.4 * sin(TAU * t / 3.0))
+				s = lp2 * (0.6 + 0.4 * sin(TAU * t / 4.0)) + (1.2 * w if rng.randf() < 0.002 else 0.0)
 			2:
-				lp += (w - lp) * 0.06
-				s = lp * (0.15 + 0.85 * pow(0.5 + 0.5 * sin(TAU * t / 3.0 - 1.5), 3.0))
+				lp += (w - lp) * 0.008
+				s = lp + sin(TAU * 50.0 * t) * 0.004
 			3:
+				var cut3 := 0.015 + 0.02 * (0.5 + 0.5 * sin(TAU * t / 8.0))
+				lp += (w - lp) * cut3
+				lp2 += (lp - lp2) * cut3
+				s = lp2
+			4:
+				lp += (w - lp) * 0.5
+				s = (w - lp) * (0.5 + 0.5 * sin(TAU * 28.0 * t)) * (0.4 + 0.6 * pow(0.5 + 0.5 * sin(TAU * t / 8.0), 2.0))
+			5:
+				lp += (w - lp) * 0.02
+				lp2 += (lp - lp2) * 0.02
+				s = lp2
+			6:
+				lp += (w - lp) * 0.01
+				s = (sin(TAU * 55.0 * t) * 0.5 + sin(TAU * 82.5 * t + sin(t * 0.7)) * 0.3) * (0.6 + 0.4 * sin(TAU * t / 8.0)) * 0.05 + lp
+			_:
 				lp += (w - lp) * 0.004
 				s = lp + sin(TAU * 40.0 * t) * 0.01
-			_:
-				lp += (w - lp) * 0.3
-				s = (w - lp) + (3.0 if rng.randf() < 0.0006 else 0.0)
 		buf[k] = s
 	for k in F:  # costura sin clic: el final se funde con el principio
 		var a := float(k) / F
 		buf[k] = buf[k] * a + buf[L + k] * (1.0 - a)
 	buf.resize(L)
 	_normalize(buf, 0.1)
-	if i == 3:  # burbujas sueltas en el abismo
-		for b in 7:
-			_tone(buf, ASR, 500.0 + rng.randf() * 500.0, 0.09, 0, 0.12, rng.randf() * 6.0, 1500.0)
+	match i:
+		3:  # campanillas de viento (furin)
+			for b in 6:
+				_tone(buf, ASR, 1800.0 + rng.randf() * 900.0, 1.4, 0, 0.05, rng.randf() * 8.0, 0, 4.0)
+		5:  # cantos de ballena: notas graves que se deslizan
+			for b in 2:
+				var at := 1.0 + b * 4.0
+				_tone(buf, ASR, 170.0, 1.6, 0, 0.12, at, 120.0, 0.6)
+				_tone(buf, ASR, 120.0, 1.4, 0, 0.1, at + 1.5, 240.0, 0.8)
+		7:  # burbujas sueltas
+			for b in 9:
+				_tone(buf, ASR, 500.0 + rng.randf() * 500.0, 0.09, 0, 0.12, rng.randf() * 8.0, 1500.0)
 	return buf
 
 

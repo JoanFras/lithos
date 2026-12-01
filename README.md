@@ -22,6 +22,8 @@ Puzzle de gemas que caen, hecho con **Godot 4.7**. Encaja las piezas, completa l
   - **Cielo de ballenas:** ballenas entre nubes, isla flotante con cascada, pájaros y cantos de ballena.
   - **Espacio profundo:** nebulosa, planeta con anillos y estrellas fugaces.
   - **Abismo marino:** medusas que laten, cáusticas y burbujas.
+- **Postprocesado por estilo:** gradación de color, aberración cromática suave, grano de película, líneas de escaneo en synthwave y ondas de choque que deforman la pantalla al completar líneas.
+- **Estela de la caída rápida propia de cada estilo:** humo, fuego, contornos de neón, tinta con pétalos, líneas de velocidad, nubes, cometa o burbujas.
 - **Música real con licencia CC0** de OpenGameArt, una canción por estilo (lista en `music/CREDITS.md`).
 - **Vida en pantalla:** el fondo se acelera con el nivel y se ilumina al completar líneas; un barrido de luz recorre la pila y salen destellos sobre las gemas; cuando la pila llega arriba la pantalla se tiñe de rojo, el pozo late y suena un corazón.
 - **T-spins** con la regla de las tres esquinas (completos y mini), con sus puntos y su *back-to-back*.

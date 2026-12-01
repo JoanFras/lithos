@@ -30,28 +30,28 @@ const GRAY := Color("566074")
 # El índice coincide con la escena del shader del fondo.
 const THEMES := [
 	{"name": "Lo-fi nocturno", "gems": ["9ad7e8", "f6d68e", "c3a6e8", "a8dcb0", "f2a1a8", "8fa8e0", "f5b98a"],
-		"block": "matte", "clear": "fade", "accent": Color("ffb88a"), "lit": 0.95, "spark": "snow", "glass": 0.45, "music": "res://music/lofi.mp3", "gain": 10.0,
+		"block": "matte", "trail": "smoke", "post": [Color(1.05, 0.98, 0.9), Color(0.06, 0.03, 0.08), 0.9, 1.02, 0.0008, 0.0, 0.05], "clear": "fade", "accent": Color("ffb88a"), "lit": 0.95, "spark": "snow", "glass": 0.45, "music": "res://music/lofi.mp3", "gain": 10.0,
 		"mote": {"col": Color("ffd9a0"), "vel": Vector2(3, -5), "size": Vector2(1.0, 2.0), "shape": "dot", "sway": 6.0}},
 	{"name": "Dark fantasy", "gems": ["6fd0ff", "d9a441", "9b3df0", "3fa86b", "d1243c", "3a4fd8", "d8692b"],
-		"block": "obsidian", "clear": "burn", "accent": Color("ff4b5c"), "lit": 1.05, "spark": "ember", "glass": 0.45, "music": "res://music/dark.ogg", "gain": 8.5,
+		"block": "obsidian", "trail": "fire", "post": [Color(1.06, 0.92, 0.9), Color(0.05, 0.0, 0.02), 0.85, 1.12, 0.001, 0.0, 0.04], "clear": "burn", "accent": Color("ff4b5c"), "lit": 1.05, "spark": "ember", "glass": 0.45, "music": "res://music/dark.ogg", "gain": 8.5,
 		"mote": {"col": Color("1a0508"), "vel": Vector2(45, -4), "size": Vector2(4.0, 7.0), "shape": "bat", "sway": 25.0}},
 	{"name": "Synthwave", "gems": ["00f0ff", "fff200", "bf40ff", "39ff14", "ff2079", "2e6bff", "ff8c00"],
-		"block": "neon", "clear": "glitch", "accent": Color("ff4fd8"), "lit": 1.2, "spark": "star", "glass": 0.45, "music": "res://music/synthwave.ogg", "gain": -5.5,
+		"block": "neon", "trail": "wire", "post": [Color(1.0, 0.95, 1.08), Color(0.04, 0.0, 0.08), 1.2, 1.08, 0.0016, 0.1, 0.03], "clear": "glitch", "accent": Color("ff4fd8"), "lit": 1.2, "spark": "star", "glass": 0.45, "music": "res://music/synthwave.ogg", "gain": -5.5,
 		"mote": {"col": Color("ff9be8"), "vel": Vector2(0, -14), "size": Vector2(1.0, 2.0), "shape": "dot", "sway": 0.0}},
 	{"name": "Japón samurái", "gems": ["7fd3c8", "e8c46a", "9c6bd1", "7fbf5a", "d8433c", "3f6fb5", "e88b4a"],
-		"block": "lacquer", "clear": "slash", "accent": Color("ff7a6b"), "lit": 1.0, "spark": "petal", "glass": 0.5, "music": "res://music/samurai.ogg", "gain": 10.0,
+		"block": "lacquer", "trail": "petals", "post": [Color(1.04, 0.98, 0.95), Color(0.03, 0.01, 0.05), 1.0, 1.04, 0.0006, 0.0, 0.03], "clear": "slash", "accent": Color("ff7a6b"), "lit": 1.0, "spark": "petal", "glass": 0.5, "music": "res://music/samurai.ogg", "gain": 10.0,
 		"mote": {"col": Color("ffc0d3"), "vel": Vector2(-28, 30), "size": Vector2(3.0, 5.0), "shape": "petal", "sway": 22.0}},
 	{"name": "Manga", "gems": ["32c5ff", "ffd23f", "b65cff", "4cd964", "ff3b3b", "3a6bff", "ff8a2a"],
-		"block": "cel", "clear": "ink", "accent": Color("ff3b3b"), "lit": 1.05, "spark": "star", "glass": 0.72, "music": "res://music/manga.ogg", "gain": -3.5,
+		"block": "cel", "trail": "speed", "post": [Color(1.0, 1.0, 1.0), Color(0.0, 0.0, 0.0), 1.0, 1.15, 0.0, 0.0, 0.03], "clear": "ink", "accent": Color("ff3b3b"), "lit": 1.05, "spark": "star", "glass": 0.72, "music": "res://music/manga.ogg", "gain": -3.5,
 		"mote": {"col": Color("ff3b3b"), "vel": Vector2(0, -8), "size": Vector2(3.0, 6.0), "shape": "star4", "sway": 0.0}},
 	{"name": "Cielo de ballenas", "gems": ["7fdcff", "ffe08a", "b9a6ff", "8fe3b0", "ff9eb5", "7fa6ff", "ffc28a"],
-		"block": "cloud", "clear": "puff", "accent": Color("6fb8ff"), "lit": 1.0, "spark": "snow", "glass": 0.62, "music": "res://music/whales.ogg", "gain": 0.0,
+		"block": "cloud", "trail": "cloud", "post": [Color(1.02, 1.0, 1.03), Color(0.02, 0.03, 0.06), 1.05, 0.98, 0.0006, 0.0, 0.02], "clear": "puff", "accent": Color("6fb8ff"), "lit": 1.0, "spark": "snow", "glass": 0.62, "music": "res://music/whales.ogg", "gain": 0.0,
 		"mote": {"col": Color("3c465c"), "vel": Vector2(38, -3), "size": Vector2(3.0, 6.0), "shape": "bird", "sway": 8.0}},
 	{"name": "Espacio profundo", "gems": ["38d6ff", "ffd166", "c77dff", "5cf2a5", "ff4f8b", "4d6bff", "ff9f43"],
-		"block": "crystal", "clear": "warp", "accent": Color("c9a2ff"), "lit": 1.0, "spark": "star", "glass": 0.45, "music": "res://music/space.ogg", "gain": -5.0,
+		"block": "crystal", "trail": "comet", "post": [Color(1.0, 1.0, 1.05), Color(0.02, 0.0, 0.05), 1.15, 1.1, 0.001, 0.0, 0.02], "clear": "warp", "accent": Color("c9a2ff"), "lit": 1.0, "spark": "star", "glass": 0.45, "music": "res://music/space.ogg", "gain": -5.0,
 		"mote": {"col": Color("c8d4ff"), "vel": Vector2(6, -3), "size": Vector2(1.0, 2.2), "shape": "dot", "sway": 0.0}},
 	{"name": "Abismo marino", "gems": ["3ef0e0", "f5e6c8", "8a7dff", "45e08a", "ff6f91", "2f7bff", "ffb067"],
-		"block": "jelly", "clear": "pop", "accent": Color("6ff3ff"), "lit": 1.08, "spark": "bubble", "glass": 0.45, "music": "res://music/abyss.ogg", "gain": 0.0,
+		"block": "jelly", "trail": "bubbles", "post": [Color(0.95, 1.02, 1.08), Color(0.0, 0.03, 0.06), 1.1, 1.05, 0.0008, 0.0, 0.02], "clear": "pop", "accent": Color("6ff3ff"), "lit": 1.08, "spark": "bubble", "glass": 0.45, "music": "res://music/abyss.ogg", "gain": 0.0,
 		"mote": {"col": Color("a8f0ff"), "vel": Vector2(0, -38), "size": Vector2(2.0, 5.5), "shape": "ring", "sway": 12.0}},
 ]
 # SRS wall kicks; y positivo = arriba (se invierte al aplicarlo)
@@ -307,6 +307,10 @@ var players: Array = []
 var music_p: Array = []
 var amb_p: Array = []
 var asset_task := -1
+var post_mat: ShaderMaterial
+var shock_t := 2.0
+var shock_at := Vector2.ZERO
+var shock_power := 0.0
 var music_lp: AudioEffectLowPassFilter
 var intro_on := false
 
@@ -343,6 +347,7 @@ func _ready() -> void:
 	_build_ui()
 	_build_overlay()
 	_build_ui_layer()
+	_build_post()
 	_build_audio()
 	board = _new_board()
 	_demo_stack()
@@ -605,6 +610,7 @@ func _hard_drop() -> void:
 	shake = 5.0 + minf(d, 18.0) * 0.25
 	_play("hard")
 	_rumble(0.35, 0.1, 0.08)
+	_shock(_cell_center(cur.x + 1, cur.y + 2), 0.008)
 	run_dropped = true
 	if d > 0:
 		last_rot = false
@@ -736,6 +742,7 @@ func _lock() -> void:
 			_burst(_cell_center(c, r), _piece_color(board[r][c]), 5 if n < 4 else 8, 1.2 if n < 4 else 1.7)
 	flash = 0.25 * n
 	bg_pulse = 0.18 * n
+	_shock(_cell_center(COLS / 2, rows[rows.size() / 2]), 0.012 * n + (0.02 if n == 4 or spin > 0 else 0.0))
 	if n == 4:
 		shake = 14.0
 		hitstop = 90.0
@@ -913,7 +920,7 @@ func _process(delta: float) -> void:
 	_update_life(delta)
 	_update_background(delta)
 	for tr in trails:
-		tr[1] += dt / 220.0
+		tr[1] += dt / 480.0
 	trails = trails.filter(func(tr): return tr[1] < 1.0)
 	lock_glow = maxf(0.0, lock_glow - dt / 160.0)
 	flash = maxf(0.0, flash - dt / 400.0)
@@ -1158,6 +1165,7 @@ func _draw_view() -> void:
 		if clr:
 			_clear_row(Rect2(o + Vector2(0, y), Vector2(w, s)), k)
 
+	_draw_trails(shake_off)
 	if cur != null and state != "over":
 		var col := _piece_color(cur.t)
 		var gy := cur.y
@@ -1181,6 +1189,86 @@ func _draw_view() -> void:
 	if state != "menu":
 		for i in mini(int(settings["next"]), queue.size()):
 			_draw_mini(queue[i], next_origin + Vector2(0, (i + 0.5) * mcell * 3.0), mcell * (1.0 if i == 0 else 0.85), 1.0 if i == 0 else 0.8)
+
+
+func _draw_trails(o: Vector2) -> void:
+	# estela de la caída rápida: cada estilo deja su propio rastro a lo largo del recorrido
+	var style: String = THEMES[scene_a]["trail"]
+	for tr in trails:
+		var r: Rect2 = tr[0]
+		r.position += o
+		var tc: Color = tr[2]
+		var age: float = tr[1]
+		var life := 1.0 - age
+		var sd0 := r.position.x * 0.13
+		var cx := r.get_center().x
+		var steps := maxi(1, int(r.size.y / (cell * 0.5)))
+		match style:
+			"smoke":  # lo-fi: humo cálido que se ondula y se disipa
+				for i in steps * 3:
+					var t := float(i) / (steps * 3)
+					var y := r.position.y + r.size.y * t - age * cell * 0.5
+					var x := cx + sin(t * 7.0 + age * 5.0 + sd0) * cell * 0.3 * (0.3 + age) + (_hash2(sd0, i) - 0.5) * cell * 0.3
+					view.draw_circle(Vector2(x, y), cell * (0.25 + 0.4 * age) * (0.4 + 0.6 * t) * (0.7 + 0.6 * _hash2(i, sd0)), Color(0.95, 0.85, 0.78, 0.09 * life * t))
+			"fire":  # dark fantasy: lengua de fuego de rojo a amarillo
+				var w := r.size.x * (0.75 - 0.3 * age)
+				var flick := sin(Time.get_ticks_msec() * 0.03 + sd0) * cell * 0.08
+				var x0 := cx - w / 2.0
+				view.draw_polygon(PackedVector2Array([Vector2(cx + flick, r.position.y), Vector2(x0 + w, r.end.y), Vector2(x0, r.end.y)]),
+					PackedColorArray([Color(2.5, 0.4, 0.1, 0.0), Color(3.0, 1.4, 0.3, 0.8 * life), Color(3.0, 1.4, 0.3, 0.8 * life)]))
+				view.draw_polygon(PackedVector2Array([Vector2(cx - flick, r.position.y + r.size.y * 0.4), Vector2(cx + w * 0.3, r.end.y), Vector2(cx - w * 0.3, r.end.y)]),
+					PackedColorArray([Color(3.0, 2.0, 0.6, 0.0), Color(3.5, 3.0, 1.2, 0.9 * life), Color(3.5, 3.0, 1.2, 0.9 * life)]))
+			"wire":  # synthwave: copias del contorno en neón, cian y magenta
+				var n := int(r.size.y / cell)
+				for i in n:
+					var y := r.end.y - (i + 1) * cell
+					var neon := Color(0.3, 2.2, 2.4) if i % 2 == 0 else Color(2.4, 0.3, 2.2)
+					neon.a = life * (1.0 - float(i) / maxf(1.0, n)) * 0.9
+					view.draw_rect(Rect2(Vector2(r.position.x + 3, y + 3), Vector2(cell - 6, cell - 6)), neon, false, 2.0)
+			"petals":  # samurái: trazo de tinta roja y pétalos que se esparcen
+				view.draw_line(Vector2(cx, r.position.y), Vector2(cx, r.end.y), Color(0.55, 0.05, 0.05, 0.7 * life), cell * 0.18 * life)
+				for i in steps:
+					var t := float(i) / steps
+					var px := cx + (_hash2(sd0, i) - 0.5) * cell * (0.6 + 1.6 * age)
+					var py := r.position.y + r.size.y * t + age * cell * 0.6
+					var rot := _hash2(i, sd0) * TAU + age * 4.0
+					var pts := PackedVector2Array()
+					for k in 6:
+						var ang := TAU * k / 6.0
+						pts.append(Vector2(px, py) + Vector2(cos(ang) * cell * 0.13, sin(ang) * cell * 0.07).rotated(rot))
+					view.draw_colored_polygon(pts, Color(1.0, 0.72, 0.82, life))
+			"speed":  # manga: líneas de velocidad blancas y negras
+				for i in 5:
+					var lx := r.position.x + cell * (0.15 + 0.17 * i)
+					var ln := r.size.y * (0.4 + 0.6 * _hash2(sd0, i))
+					var lc := Color(0.02, 0.02, 0.03, 0.9 * life) if i % 2 == 0 else Color(3, 3, 3, 0.9 * life)
+					view.draw_line(Vector2(lx, r.end.y - ln), Vector2(lx, r.end.y), lc, 2.5 if i % 2 == 0 else 1.5)
+			"cloud":  # ballenas: nubecitas blancas que se hinchan
+				var nc := maxi(2, steps / 2)
+				for i in nc:
+					var t := float(i) / nc
+					var y := r.position.y + r.size.y * t + (_hash2(i, sd0) - 0.5) * cell * 0.4
+					for k in 4:
+						var off := Vector2((_hash2(sd0 + k, i) - 0.5) * cell * 0.7, (_hash2(i + k, sd0) - 0.5) * cell * 0.3)
+						view.draw_circle(Vector2(cx, y) + off, cell * (0.22 + 0.25 * age) * (0.6 + 0.4 * t), Color(1.25, 1.25, 1.3, 0.16 * life * t))
+			"comet":  # espacio: cola de cometa con polvo de estrellas
+				var w := r.size.x * 0.3 * life
+				view.draw_polygon(PackedVector2Array([Vector2(cx, r.position.y), Vector2(cx + w / 2.0, r.end.y), Vector2(cx - w / 2.0, r.end.y)]),
+					PackedColorArray([Color(1.2, 1.2, 2.0, 0.0), Color(1.4, 1.3, 2.0, 0.55 * life), Color(1.4, 1.3, 2.0, 0.55 * life)]))
+				for i in steps * 2:
+					var sx := cx + (_hash2(sd0, i) - 0.5) * cell * 0.9
+					var sy := r.position.y + r.size.y * _hash2(i, sd0)
+					view.draw_circle(Vector2(sx, sy), 1.6, Color(3, 3, 3, life * _hash2(i, i + sd0)))
+			"bubbles":  # abismo: burbujas que suben por el camino
+				for i in steps:
+					var t := float(i) / steps
+					var bx := cx + (_hash2(sd0, i) - 0.5) * cell * 0.6 + sin(age * 8.0 + i) * cell * 0.08
+					var by := r.position.y + r.size.y * t - age * cell * 1.2
+					var br := cell * (0.06 + 0.1 * _hash2(i, sd0))
+					view.draw_arc(Vector2(bx, by), br, 0.0, TAU, 12, Color(1.2, 2.0, 2.2, 0.8 * life), 1.5)
+			_:
+				var hot := Color(tc.r * 1.8, tc.g * 1.8, tc.b * 1.8, life * 0.55)
+				view.draw_rect(r, hot)
 
 
 func _clear_cell(t: String, r: Rect2, k: float, c: int, row: int) -> void:
@@ -1313,17 +1401,6 @@ func _draw_fx() -> void:
 		fx.draw_line(p - Vector2(sz, 0), p + Vector2(sz, 0), c, 1.5)
 		fx.draw_line(p - Vector2(0, sz), p + Vector2(0, sz), c, 1.5)
 		fx.draw_circle(p, sz * 0.18, c)
-	# estelas de caída rápida: degradado de transparente a color
-	for tr in trails:
-		var r: Rect2 = tr[0]
-		var tc: Color = tr[2]
-		var age: float = tr[1]
-		var a := (1.0 - age) * 0.55
-		var hot := Color(tc.r * 1.8, tc.g * 1.8, tc.b * 1.8, a)
-		var w := r.size.x * (0.9 - 0.5 * age)
-		var x := r.position.x + (r.size.x - w) / 2.0 + o.x
-		fx.draw_polygon(PackedVector2Array([Vector2(x, r.position.y + o.y), Vector2(x + w, r.position.y + o.y), Vector2(x + w, r.end.y + o.y), Vector2(x, r.end.y + o.y)]),
-			PackedColorArray([Color(tc, 0.0), Color(tc, 0.0), hot, hot]))
 	# destello al asentar la pieza
 	if lock_glow > 0.0:
 		for c in lock_cells:
@@ -1629,6 +1706,29 @@ func _build_background() -> void:
 	bg_tex.stretch_mode = TextureRect.STRETCH_SCALE
 	bg_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(bg_tex)
+
+
+func _build_post() -> void:
+	# capa de postprocesado sobre el juego y por debajo de los menús
+	var layer := CanvasLayer.new()
+	layer.layer = 4
+	add_child(layer)
+	var r := ColorRect.new()
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	post_mat = ShaderMaterial.new()
+	post_mat.shader = preload("res://post.gdshader")
+	r.material = post_mat
+	layer.add_child(r)
+
+
+func _shock(at: Vector2, power: float) -> void:
+	# onda de choque que deforma la pantalla desde un punto
+	if settings["reduce"]:
+		return
+	shock_at = at / get_viewport_rect().size
+	shock_power = power
+	shock_t = 0.0
 
 
 func _build_env() -> void:
@@ -2000,6 +2100,23 @@ func _update_background(delta: float) -> void:
 	bg_mat.set_shader_parameter("scene_a", float(scene_a))
 	bg_mat.set_shader_parameter("scene_b", float(scene_b))
 	bg_mat.set_shader_parameter("mix_t", bg_mix)
+	# gradación de color de cada estilo, mezclada durante el fundido
+	var pa: Array = THEMES[scene_a]["post"]
+	var pb: Array = THEMES[scene_b]["post"]
+	post_mat.set_shader_parameter("tint", Vector3(pa[0].r, pa[0].g, pa[0].b).lerp(Vector3(pb[0].r, pb[0].g, pb[0].b), bg_mix))
+	post_mat.set_shader_parameter("lift", Vector3(pa[1].r, pa[1].g, pa[1].b).lerp(Vector3(pb[1].r, pb[1].g, pb[1].b), bg_mix))
+	post_mat.set_shader_parameter("saturation", lerpf(pa[2], pb[2], bg_mix))
+	post_mat.set_shader_parameter("contrast", lerpf(pa[3], pb[3], bg_mix))
+	var calm := 0.0 if settings["reduce"] else 1.0
+	post_mat.set_shader_parameter("aberration", lerpf(pa[4], pb[4], bg_mix) * calm + (0.004 * maxf(0.0, 1.0 - shock_t * 3.0) * calm))
+	post_mat.set_shader_parameter("scanlines", lerpf(pa[5], pb[5], bg_mix) * calm)
+	post_mat.set_shader_parameter("grain", lerpf(pa[6], pb[6], bg_mix))
+	post_mat.set_shader_parameter("aspect", get_viewport_rect().size.x / get_viewport_rect().size.y)
+	post_mat.set_shader_parameter("time", fmod(bg_time, 100.0))
+	shock_t = minf(2.0, shock_t + delta * 1.6)
+	post_mat.set_shader_parameter("shock_t", shock_t)
+	post_mat.set_shader_parameter("shock_center", shock_at)
+	post_mat.set_shader_parameter("shock_strength", shock_power)
 	# los fondos claros (manga, ballenas) piden un cristal más opaco para que el texto se lea
 	var glass := lerpf(float(THEMES[scene_a]["glass"]), float(THEMES[scene_b]["glass"]), bg_mix)
 	for k in panels:

@@ -34,6 +34,8 @@ jobs:
         run: |
           godot --headless --import || true
           godot --headless --script res://tools/test_tspin.gd
+          godot --headless --script res://tools/compile_shaders.gd 2>&1 | tee shaders.log
+          ! grep -q "SHADER ERROR" shaders.log
 
       - name: Export
         run: |

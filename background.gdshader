@@ -151,6 +151,36 @@ vec3 lofi(vec2 p) {
 		vec2 qr = vec2(dot(q, vec2(dir.y, -dir.x)), dot(q, dir));
 		c = mix(c, vec3(0.08, 0.2, 0.1) + vec3(0.1, 0.12, 0.04) * exp(-length(p - lamp) * 1.5), fill(sell(qr, vec2(0.014, 0.05))));
 	}
+	// taza humeante en el alféizar
+	vec2 mg = p - vec2(0.6, -0.255);
+	float mug = sbox(mg, vec2(0.016, 0.02));
+	float handle = abs(length(mg - vec2(0.02, 0.002)) - 0.009) - 0.003;
+	c = mix(c, vec3(0.85, 0.78, 0.68) + vec3(0.2, 0.1, 0.0) * exp(-length(p - lamp) * 2.0), fill(min(mug, handle)));
+	for (int k = 0; k < 3; k++) {
+		float fk = float(k);
+		float sy = mg.y - 0.025;
+		float sx = mg.x + 0.008 * (fk - 1.0) + 0.012 * sin(sy * 28.0 - T * 1.6 + fk * 2.0) * smoothstep(0.0, 0.15, sy);
+		c += vec3(0.6, 0.55, 0.5) * exp(-abs(sx) * 260.0) * smoothstep(0.0, 0.02, sy) * smoothstep(0.17, 0.02, sy) * 0.18;
+	}
+	// cortinas a los lados, iluminadas por la lámpara
+	float side = abs(p.x) - 0.8;
+	if (side > 0.0) {
+		float fold = 0.5 + 0.5 * sin(p.x * 95.0 + sin(p.y * 4.0 + T * 0.3) * 2.0);
+		vec3 cur = mix(vec3(0.22, 0.05, 0.07), vec3(0.42, 0.11, 0.12), fold) + vec3(0.35, 0.15, 0.05) * exp(-length(p - lamp) * 2.0);
+		c = mix(c, cur, smoothstep(0.0, 0.012, side));
+	}
+	// guirnalda de bombillas sobre la ventana
+	float cy = 0.46 - 0.05 * (1.0 - pow(p.x / 0.82, 2.0));
+	c = mix(c, vec3(0.05, 0.03, 0.03), fill(abs(p.y - cy) - 0.0016) * step(abs(p.x), 0.82));
+	for (int i = 0; i < 22; i++) {
+		float fi = float(i);
+		float x = -0.82 + fi * 0.078;
+		float y = 0.46 - 0.05 * (1.0 - pow(x / 0.82, 2.0)) - 0.012;
+		vec3 lc = mix(vec3(1.0, 0.75, 0.35), vec3(1.0, 0.45, 0.6), h(vec2(fi, 3.0)));
+		float tw = 0.55 + 0.45 * sin(T * 1.8 + fi * 1.7);
+		float d = length(p - vec2(x, y));
+		c += lc * (exp(-d * 110.0) * 1.2 + exp(-d * 18.0) * 0.12) * tw;
+	}
 	return c;
 }
 
@@ -205,6 +235,31 @@ vec3 dark(vec2 p) {
 	float trees = min(dead_tree(p - vec2(0.62, -0.42), 0.9), dead_tree(p - vec2(-0.82, -0.42), 1.1));
 	trees = min(trees, dead_tree(p - vec2(0.85, -0.42), 0.7));
 	c = mix(c, vec3(0.01, 0.0, 0.01), fill(min(ground, trees)));
+	// halo alrededor de la luna
+	c += vec3(0.6, 0.1, 0.08) * smoothstep(0.02, 0.0, abs(md - 0.16)) * 0.2;
+	// ojos que brillan entre los árboles y parpadean
+	for (int k = 0; k < 4; k++) {
+		float fk = float(k);
+		vec2 ep = vec2(mix(-0.86, 0.86, step(1.5, fk)) + (h(vec2(fk, 1.0)) - 0.5) * 0.12, -0.36 + h(vec2(fk, 2.0)) * 0.05);
+		float bl = step(0.08, fract(T * (0.11 + 0.05 * fk) + fk * 0.3));
+		float e = min(length(p - ep - vec2(-0.008, 0.0)), length(p - ep - vec2(0.008, 0.0)));
+		c += vec3(1.0, 0.75, 0.15) * (exp(-e * 900.0) * 1.5 + exp(-e * 120.0) * 0.15) * bl;
+	}
+	// relámpago cada pocos segundos: rayo en zigzag y destello de todo el cielo
+	float cyc = floor(T / 7.0);
+	float ph = fract(T / 7.0);
+	float flash = step(ph, 0.035) + step(abs(ph - 0.065), 0.012) * 0.7;
+	if (flash > 0.0) {
+		vec2 a = vec2(mix(-0.8, 0.78, step(0.5, h(vec2(cyc, 3.0)))), 0.5);
+		float bd = 10.0;
+		for (int k = 0; k < 7; k++) {
+			vec2 b = a + vec2((h(vec2(cyc, float(k))) - 0.5) * 0.12, -0.1);
+			bd = min(bd, sseg(p, a, b));
+			a = b;
+		}
+		c += vec3(0.9, 0.8, 1.0) * (exp(-bd * 350.0) * 2.5 + exp(-bd * 25.0) * 0.35) * flash;
+		c += vec3(0.22, 0.14, 0.24) * flash * smoothstep(-0.4, 0.4, p.y);
+	}
 	return c;
 }
 
@@ -255,6 +310,21 @@ vec3 synth(vec2 p) {
 		c += vec3(1.0, 0.3, 0.6) * exp(-(hz - p.y) * 30.0) * 0.4;
 	}
 	float palms = min(palm(p - vec2(-0.78, -0.5), 1.4), palm(vec2(-p.x, p.y) - vec2(-0.8, -0.5), 1.2));
+	// reflejo del sol en el suelo y línea del horizonte encendida
+	if (p.y < hz) {
+		float rs = exp(-abs(p.x) * 5.0) * smoothstep(-0.5, hz, p.y);
+		float wob = step(0.5, fract((p.y + T * 0.05) * 40.0 + sin(p.x * 30.0) * 0.1));
+		c += vec3(1.0, 0.35, 0.55) * rs * wob * 0.35;
+	}
+	c += vec3(1.0, 0.45, 0.75) * exp(-abs(p.y - hz) * 140.0) * 0.9;
+	// estrellas grandes con destello en cruz
+	for (int k = 0; k < 6; k++) {
+		float fk = float(k);
+		vec2 sp2 = vec2(mix(-0.85, 0.85, step(2.5, fk)) + (h(vec2(fk, 5.0)) - 0.5) * 0.2, 0.25 + h(vec2(fk, 6.0)) * 0.22);
+		vec2 d = abs(p - sp2);
+		float tw = 0.5 + 0.5 * sin(T * 2.0 + fk * 3.0);
+		c += vec3(1.0, 0.8, 1.0) * (exp(-length(d) * 300.0) + exp(-d.x * 600.0 - d.y * 60.0) * 0.5 + exp(-d.y * 600.0 - d.x * 60.0) * 0.5) * tw;
+	}
 	c = mix(c, vec3(0.02, 0.0, 0.05), fill(palms));
 	return c;
 }
@@ -320,7 +390,33 @@ vec3 samurai(vec2 p) {
 	float near = exp(-max(br, 0.0) * 30.0);
 	float bm = smoothstep(0.5, 0.56, fbm(p * 26.0) * 0.55 + near * 0.6);
 	c = mix(c, vec3(0.13, 0.05, 0.06), fill(br));
-	c = mix(c, mix(vec3(1.0, 0.68, 0.8), vec3(1.0, 0.9, 0.94), fbm(p * 70.0)), bm * step(-0.4, bp.x));
+	c = mix(c, mix(vec3(1.0, 0.68, 0.8), vec3(1.0, 0.9, 0.94), fbm(p * 70.0)), bm * step(-0.4, bp.x) * 0.6);
+	// flores de cerezo de cinco pétalos a lo largo de la rama
+	for (int k = 0; k < 26; k++) {
+		float fk = float(k);
+		float t = h(vec2(fk, 7.0));
+		vec2 fp = mix(vec2(0.99, 0.5), vec2(0.59, 0.37), t) + (vec2(h(vec2(fk, 8.0)), h(vec2(fk, 9.0))) - 0.5) * vec2(0.05, 0.06);
+		vec2 q = p - fp;
+		float a = atan(q.y, q.x) + fk;
+		float petal = length(q) - (0.011 + 0.004 * cos(a * 5.0));
+		c = mix(c, mix(vec3(1.0, 0.72, 0.82), vec3(1.0, 0.92, 0.95), h(vec2(fk, 10.0))), fill(petal));
+		c = mix(c, vec3(0.85, 0.3, 0.45), fill(length(q) - 0.003));
+	}
+	// rayos de sol entre la niebla
+	vec2 rd = p - sp;
+	float ra = atan(rd.y, rd.x);
+	float ray = pow(n(vec2(ra * 9.0, T * 0.08)), 3.0) * exp(-length(rd) * 1.6) * smoothstep(0.08, 0.2, length(rd));
+	c += vec3(1.0, 0.8, 0.6) * ray * 0.35;
+	// farolillos de papel que suben despacio
+	for (int k = 0; k < 6; k++) {
+		float fk = float(k);
+		vec2 lp = vec2(mix(-0.86, 0.86, step(2.5, fk)) + (h(vec2(fk, 11.0)) - 0.5) * 0.2, fract(T * 0.008 * (1.0 + h(vec2(fk, 12.0))) + h(vec2(fk, 13.0))) * 1.2 - 0.55);
+		lp.x += 0.01 * sin(T * 0.5 + fk);
+		float ld = sbox(p - lp, vec2(0.009, 0.013)) - 0.004;
+		c += vec3(1.0, 0.55, 0.2) * exp(-max(ld, 0.0) * 45.0) * 0.35;
+		c = mix(c, vec3(1.0, 0.7, 0.35), fill(ld));
+		c = mix(c, vec3(1.0, 0.92, 0.6), fill(ld + 0.006));
+	}
 	return c;
 }
 
@@ -433,6 +529,16 @@ vec3 whales(vec2 p) {
 	float cb = fbm(vec2(p.x * 3.0 - T * 0.02, p.y * 3.0)) + smoothstep(-0.25, -0.5, p.y) * 0.6;
 	c = mix(c, vec3(1.0, 0.95, 0.94), smoothstep(0.65, 0.8, cb));
 	c = mix(c, vec3(0.85, 0.82, 0.9), smoothstep(0.82, 0.95, cb) * 0.4);
+	// borde dorado de las nubes del lado del sol
+	c += vec3(1.0, 0.75, 0.45) * smoothstep(0.6, 0.66, cb) * smoothstep(0.72, 0.66, cb) * smoothstep(-0.2, 0.6, p.x) * 0.35;
+	// rayos de sol entre las nubes
+	vec2 rd = p - sun;
+	float ra = atan(rd.y, rd.x);
+	c += vec3(1.0, 0.9, 0.7) * pow(n(vec2(ra * 7.0, T * 0.05)), 3.0) * exp(-length(rd) * 1.2) * 0.4;
+	// destellos sueltos en el aire
+	vec2 sg = floor(p * 60.0);
+	float sh = h(sg);
+	c += vec3(1.0, 0.95, 0.8) * step(0.993, sh) * pow(0.5 + 0.5 * sin(T * 3.0 + sh * 50.0), 8.0) * smoothstep(0.3, 0.0, length(fract(p * 60.0) - 0.5)) * 1.2;
 	return c * 0.92;
 }
 
@@ -467,6 +573,27 @@ vec3 space(vec2 p) {
 	vec2 head = a + dir * ph * 1.2;
 	float trail = sseg(p, head, head - dir * 0.15);
 	c += vec3(1.0, 0.95, 0.85) * exp(-trail * 400.0) * step(ph, 0.35) * smoothstep(0.35, 0.0, ph) * 1.5;
+	// galaxia espiral lejana arriba a la izquierda
+	vec2 gp = (p - vec2(-0.74, 0.25)) * mat2(vec2(1.0, 0.0), vec2(0.0, 2.2));
+	float gr = length(gp);
+	float ga = atan(gp.y, gp.x);
+	float arms = pow(0.5 + 0.5 * sin(ga * 2.0 - log(gr + 0.001) * 6.0 + T * 0.05), 3.0);
+	c += vec3(0.75, 0.7, 1.0) * arms * exp(-gr * 14.0) * 0.8 + vec3(1.0, 0.9, 0.75) * exp(-gr * 60.0) * 0.9;
+	// luna que orbita el planeta
+	vec2 mo = vec2(0.7, -0.2) + vec2(cos(T * 0.15), sin(T * 0.15) * 0.35) * 0.19;
+	float mdist = length(p - mo) - 0.018;
+	float front = step(0.0, sin(T * 0.15));
+	if (front > 0.5 || pd > 0.0) {
+		c = mix(c, vec3(0.75, 0.75, 0.8) * (0.4 + 0.6 * clamp(dot(normalize(p - mo + 0.0001), normalize(vec2(-0.6, 0.5))), 0.0, 1.0)), fill(mdist));
+	}
+	// estrellas grandes con destello en cruz
+	for (int k = 0; k < 7; k++) {
+		float fk = float(k);
+		vec2 sp2 = vec2(mix(-0.86, 0.86, step(3.0, fk)) + (h(vec2(fk, 5.0)) - 0.5) * 0.2, h(vec2(fk, 6.0)) * 0.9 - 0.45);
+		vec2 d = abs(p - sp2);
+		float tw = 0.5 + 0.5 * sin(T * 1.5 + fk * 3.0);
+		c += vec3(0.9, 0.95, 1.0) * (exp(-length(d) * 250.0) + exp(-d.x * 500.0 - d.y * 50.0) * 0.6 + exp(-d.y * 500.0 - d.x * 50.0) * 0.6) * tw;
+	}
 	return c;
 }
 
@@ -519,6 +646,29 @@ vec3 abyss(vec2 p) {
 	f.x += 0.25 * sin(T + rh * 20.0);
 	float l = length(f);
 	c += vec3(0.6, 0.9, 1.0) * step(0.86, rh) * (smoothstep(0.07, 0.055, l) - smoothstep(0.05, 0.03, l) * 0.7) * 0.5;
+	// bancos de peces que cruzan en grupo
+	for (int k = 0; k < 14; k++) {
+		float fk = float(k);
+		float gx = fract(T * 0.02 + 0.3) * 2.4 - 1.2;
+		vec2 fpos = vec2(gx + (h(vec2(fk, 20.0)) - 0.5) * 0.25, 0.22 + 0.04 * sin(T * 0.6 + gx * 3.0) + (h(vec2(fk, 21.0)) - 0.5) * 0.12);
+		vec2 q = p - fpos;
+		float fish = sell(q, vec2(0.014, 0.005));
+		fish = min(fish, stri(q, vec2(-0.012, 0.0), vec2(-0.022, 0.006), vec2(-0.022, -0.006)));
+		c = mix(c, vec3(0.02, 0.1, 0.16), fill(fish) * 0.85);
+	}
+	// algas que se mecen en el fondo, a los lados
+	for (int k = 0; k < 10; k++) {
+		float fk = float(k);
+		float x0 = mix(-0.88, 0.62, step(4.5, fk)) + fk * 0.03 - step(4.5, fk) * 0.15;
+		float top = -0.5 + 0.25 + 0.2 * h(vec2(fk, 30.0));
+		float sway = 0.025 * sin(p.y * 7.0 + T * 0.9 + fk) * (p.y + 0.5);
+		float kd = abs(p.x - x0 - sway) - 0.006 * (1.0 - (p.y + 0.5) / (top + 0.5));
+		c = mix(c, mix(vec3(0.02, 0.12, 0.1), vec3(0.05, 0.3, 0.22), h(vec2(fk, 31.0))), fill(kd) * step(p.y, top));
+	}
+	// plancton que brilla
+	vec2 pg = floor(p * 45.0 + vec2(0.0, T * 0.3));
+	float pl = h(pg);
+	c += vec3(0.3, 1.0, 0.9) * step(0.985, pl) * smoothstep(0.35, 0.0, length(fract(p * 45.0 + vec2(0.0, T * 0.3)) - 0.5)) * (0.5 + 0.5 * sin(T * 2.0 + pl * 40.0)) * 0.9;
 	return c;
 }
 

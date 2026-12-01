@@ -13,7 +13,7 @@ Puzzle de gemas que caen, hecho con **Godot 4.7**. Encaja las piezas, completa l
 - Retardo de bloqueo de 500 ms (hasta 15 reinicios), DAS/ARR ajustados para juego competitivo.
 - Puntuación por líneas (×nivel), combos con tono que sube, *back-to-back* (×1,5), bonus de tablero limpio, caída suave y rápida, 20 niveles de velocidad.
 - Gemas con bisel, brillo especular y resplandor HDR; estela en la caída rápida, destello al asentar, pausa de impacto y vibración en los golpes grandes; marcador que sube rodando.
-- **Ocho estilos** que cambian solos cada 40 s con fundido (`B` para pasar al siguiente, o fija uno en Ajustes). Cada uno cambia la escena animada del fondo, la canción, el sonido de ambiente, la paleta de gemas, las chispas, las motas que vuelan por la pantalla y el color de la interfaz:
+- **Ocho estilos** que cambian solos cada 40 s con fundido (`B` para pasar al siguiente, o fija uno en Ajustes). Cada uno cambia la escena animada del fondo, la canción, el sonido de ambiente, el material de los bloques (gema, papel, obsidiana, neón, laca, manga, nube, cristal o medusa), el efecto al completar línea (fundido, quemado, glitch, tajo de katana, tinta, nube, hiperespacio o burbuja), la paleta, las chispas, las motas que vuelan por la pantalla y el color de la interfaz:
   - **Lo-fi nocturno:** ventana con lluvia, ciudad con ventanas que se encienden, gato en el alféizar y planta.
   - **Dark fantasy:** castillo con velas, luna roja, niebla, árboles muertos y murciélagos.
   - **Synthwave:** sol a rayas, rejilla de neón que avanza, montañas y palmeras.

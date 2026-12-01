@@ -30,28 +30,28 @@ const GRAY := Color("566074")
 # El índice coincide con la escena del shader del fondo.
 const THEMES := [
 	{"name": "Lo-fi nocturno", "gems": ["9ad7e8", "f6d68e", "c3a6e8", "a8dcb0", "f2a1a8", "8fa8e0", "f5b98a"],
-		"accent": Color("ffb88a"), "lit": 0.95, "spark": "snow", "glass": 0.45, "music": "res://music/lofi.mp3",
+		"block": "matte", "clear": "fade", "accent": Color("ffb88a"), "lit": 0.95, "spark": "snow", "glass": 0.45, "music": "res://music/lofi.mp3",
 		"mote": {"col": Color("ffd9a0"), "vel": Vector2(3, -5), "size": Vector2(1.0, 2.0), "shape": "dot", "sway": 6.0}},
 	{"name": "Dark fantasy", "gems": ["6fd0ff", "d9a441", "9b3df0", "3fa86b", "d1243c", "3a4fd8", "d8692b"],
-		"accent": Color("ff4b5c"), "lit": 1.05, "spark": "ember", "glass": 0.45, "music": "res://music/dark.ogg",
+		"block": "obsidian", "clear": "burn", "accent": Color("ff4b5c"), "lit": 1.05, "spark": "ember", "glass": 0.45, "music": "res://music/dark.ogg",
 		"mote": {"col": Color("1a0508"), "vel": Vector2(45, -4), "size": Vector2(4.0, 7.0), "shape": "bat", "sway": 25.0}},
 	{"name": "Synthwave", "gems": ["00f0ff", "fff200", "bf40ff", "39ff14", "ff2079", "2e6bff", "ff8c00"],
-		"accent": Color("ff4fd8"), "lit": 1.2, "spark": "star", "glass": 0.45, "music": "res://music/synthwave.ogg",
+		"block": "neon", "clear": "glitch", "accent": Color("ff4fd8"), "lit": 1.2, "spark": "star", "glass": 0.45, "music": "res://music/synthwave.ogg",
 		"mote": {"col": Color("ff9be8"), "vel": Vector2(0, -14), "size": Vector2(1.0, 2.0), "shape": "dot", "sway": 0.0}},
 	{"name": "Japón samurái", "gems": ["7fd3c8", "e8c46a", "9c6bd1", "7fbf5a", "d8433c", "3f6fb5", "e88b4a"],
-		"accent": Color("ff7a6b"), "lit": 1.0, "spark": "petal", "glass": 0.5, "music": "res://music/samurai.ogg",
+		"block": "lacquer", "clear": "slash", "accent": Color("ff7a6b"), "lit": 1.0, "spark": "petal", "glass": 0.5, "music": "res://music/samurai.ogg",
 		"mote": {"col": Color("ffc0d3"), "vel": Vector2(-28, 30), "size": Vector2(3.0, 5.0), "shape": "petal", "sway": 22.0}},
 	{"name": "Manga", "gems": ["32c5ff", "ffd23f", "b65cff", "4cd964", "ff3b3b", "3a6bff", "ff8a2a"],
-		"accent": Color("ff3b3b"), "lit": 1.05, "spark": "star", "glass": 0.72, "music": "res://music/manga.ogg",
+		"block": "cel", "clear": "ink", "accent": Color("ff3b3b"), "lit": 1.05, "spark": "star", "glass": 0.72, "music": "res://music/manga.ogg",
 		"mote": {"col": Color("ff3b3b"), "vel": Vector2(0, -8), "size": Vector2(3.0, 6.0), "shape": "star4", "sway": 0.0}},
 	{"name": "Cielo de ballenas", "gems": ["7fdcff", "ffe08a", "b9a6ff", "8fe3b0", "ff9eb5", "7fa6ff", "ffc28a"],
-		"accent": Color("6fb8ff"), "lit": 1.0, "spark": "snow", "glass": 0.62, "music": "res://music/whales.ogg",
+		"block": "cloud", "clear": "puff", "accent": Color("6fb8ff"), "lit": 1.0, "spark": "snow", "glass": 0.62, "music": "res://music/whales.ogg",
 		"mote": {"col": Color("3c465c"), "vel": Vector2(38, -3), "size": Vector2(3.0, 6.0), "shape": "bird", "sway": 8.0}},
 	{"name": "Espacio profundo", "gems": ["38d6ff", "ffd166", "c77dff", "5cf2a5", "ff4f8b", "4d6bff", "ff9f43"],
-		"accent": Color("c9a2ff"), "lit": 1.0, "spark": "star", "glass": 0.45, "music": "res://music/space.ogg",
+		"block": "crystal", "clear": "warp", "accent": Color("c9a2ff"), "lit": 1.0, "spark": "star", "glass": 0.45, "music": "res://music/space.ogg",
 		"mote": {"col": Color("c8d4ff"), "vel": Vector2(6, -3), "size": Vector2(1.0, 2.2), "shape": "dot", "sway": 0.0}},
 	{"name": "Abismo marino", "gems": ["3ef0e0", "f5e6c8", "8a7dff", "45e08a", "ff6f91", "2f7bff", "ffb067"],
-		"accent": Color("6ff3ff"), "lit": 1.08, "spark": "bubble", "glass": 0.45, "music": "res://music/abyss.ogg",
+		"block": "jelly", "clear": "pop", "accent": Color("6ff3ff"), "lit": 1.08, "spark": "bubble", "glass": 0.45, "music": "res://music/abyss.ogg",
 		"mote": {"col": Color("a8f0ff"), "vel": Vector2(0, -38), "size": Vector2(2.0, 5.5), "shape": "ring", "sway": 12.0}},
 ]
 # SRS wall kicks; y positivo = arriba (se invierte al aplicarlo)
@@ -1144,13 +1144,11 @@ func _draw_view() -> void:
 			if t == "":
 				continue
 			if clr:
-				var sc := 1.0 - k
-				_gem(t, Rect2(o + Vector2(c * s + s * k / 2.0, y + s * k / 2.0), Vector2(s * sc, s * sc)), Color(1.6, 1.6, 1.6, 1.0 - k * 0.5))
+				_clear_cell(t, Rect2(o + Vector2(c * s, y), Vector2(s, s)), k, c, r)
 			else:
 				_gem(t, Rect2(o + Vector2(c * s, y), Vector2(s, s)))
 		if clr:
-			var fc: Color = Color(1, 1, 1).lerp(THEMES[scene_a]["accent"], 0.3)
-			view.draw_rect(Rect2(o + Vector2(0, y + s * k * 0.4), Vector2(w, s * (1.0 - k * 0.8))), Color(fc.r * 3.0, fc.g * 3.0, fc.b * 3.0, 0.9 * (1.0 - k)))
+			_clear_row(Rect2(o + Vector2(0, y), Vector2(w, s)), k)
 
 	if cur != null and state != "over":
 		var col := _piece_color(cur.t)
@@ -1175,6 +1173,84 @@ func _draw_view() -> void:
 	if state != "menu":
 		for i in mini(int(settings["next"]), queue.size()):
 			_draw_mini(queue[i], next_origin + Vector2(0, (i + 0.5) * mcell * 3.0), mcell * (1.0 if i == 0 else 0.85), 1.0 if i == 0 else 0.8)
+
+
+func _clear_cell(t: String, r: Rect2, k: float, c: int, row: int) -> void:
+	# cada estilo deshace la línea a su manera (k va de 0 a 1 durante la animación)
+	var s := r.size.x
+	var ctr := r.get_center()
+	match THEMES[scene_a]["clear"]:
+		"fade":  # lo-fi: se apaga suave y cae un poco
+			_gem(t, Rect2(r.position + Vector2(0, s * 0.3 * k), r.size), Color(1.2, 1.1, 1.0, 1.0 - k))
+		"burn":  # dark fantasy: se pone al rojo y se consume de arriba abajo
+			var hh := s * (1.0 - k)
+			_gem(t, Rect2(r.position + Vector2(0, s - hh), Vector2(s, hh)), Color(1.0 + 2.5 * k, 1.0 + 0.6 * k, 1.0 - 0.6 * k, 1.0))
+		"glitch":  # synthwave: saltos horizontales con copias cian y magenta
+			var jx := (_hash2(c * 7.0 + row, floor(k * 12.0)) - 0.5) * s * 0.9 * k
+			var a := 1.0 - k * k
+			_gem(t, Rect2(r.position + Vector2(jx - 4.0 * k * s / 10.0, 0), r.size), Color(0.2, 2.0, 2.0, a * 0.5))
+			_gem(t, Rect2(r.position + Vector2(jx + 4.0 * k * s / 10.0, 0), r.size), Color(2.0, 0.2, 2.0, a * 0.5))
+			_gem(t, Rect2(r.position + Vector2(jx, 0), r.size), Color(1.4, 1.4, 1.4, a))
+		"slash":  # samurái: un tajo cruza la fila y cada bloque se parte en dos
+			if k < 0.35:
+				_gem(t, r, Color(1.2, 1.2, 1.2))
+			else:
+				var kk := (k - 0.35) / 0.65
+				var tex: Texture2D = gem_tex[scene_a][t]
+				var half := tex.get_size() * Vector2(1.0, 0.5)
+				var mod := Color(1.3, 1.3, 1.3, 1.0 - kk)
+				view.draw_texture_rect_region(tex, Rect2(r.position + Vector2(-s * 0.15 * kk, -s * 0.6 * kk), Vector2(s, s * 0.5)), Rect2(Vector2.ZERO, half), mod)
+				view.draw_texture_rect_region(tex, Rect2(r.position + Vector2(s * 0.15 * kk, s * 0.5 + s * 0.6 * kk), Vector2(s, s * 0.5)), Rect2(Vector2(0, half.y), half), mod)
+		"ink":  # manga: destello blanco con contorno grueso y luego estalla
+			if k < 0.3:
+				view.draw_rect(r.grow(-1), Color(3, 3, 3))
+				view.draw_rect(r.grow(-2), Color(0, 0, 0), false, 3.0)
+			else:
+				var sc := 1.0 + (k - 0.3) * 0.8
+				view.draw_rect(Rect2(ctr - r.size * sc / 2.0, r.size * sc), Color(0, 0, 0, 1.0 - k), false, 3.0)
+		"puff":  # ballenas: se hincha como una nube y se desvanece
+			var sc := 1.0 + 0.7 * k
+			_gem(t, Rect2(ctr - r.size * sc / 2.0, r.size * sc), Color(1.0 + k, 1.0 + k, 1.0 + k, 1.0 - k))
+		"warp":  # espacio: se estira como una estrella en hiperespacio
+			var wv := s * (1.0 + 4.0 * k)
+			var hv := s * (1.0 - 0.85 * k)
+			_gem(t, Rect2(ctr - Vector2(wv, hv) / 2.0, Vector2(wv, hv)), Color(1.5, 1.5, 2.0, 1.0 - k))
+		"pop":  # abismo: se encoge y suelta un anillo como una burbuja
+			var sc := 1.0 - k
+			_gem(t, Rect2(ctr - r.size * sc / 2.0, r.size * sc), Color(1.4, 1.6, 1.8, 1.0))
+			view.draw_arc(ctr, s * (0.3 + 0.5 * k), 0.0, TAU, 18, Color(1.5, 2.0, 2.2, 1.0 - k), 2.0)
+		_:
+			var sc := 1.0 - k
+			_gem(t, Rect2(ctr - r.size * sc / 2.0, r.size * sc), Color(1.6, 1.6, 1.6, 1.0 - k * 0.5))
+
+
+func _clear_row(r: Rect2, k: float) -> void:
+	# el destello de la fila también depende del estilo
+	var ac: Color = THEMES[scene_a]["accent"]
+	match THEMES[scene_a]["clear"]:
+		"fade":
+			view.draw_rect(r, Color(1.6, 1.3, 1.0, 0.35 * (1.0 - k)))
+		"burn":
+			view.draw_rect(Rect2(r.position + Vector2(0, r.size.y * k), Vector2(r.size.x, r.size.y * 0.25)), Color(3.0, 0.9, 0.2, 0.8 * (1.0 - k)))
+		"glitch":
+			for i in 4:
+				var yy := r.position.y + r.size.y * _hash2(i, floor(k * 15.0))
+				view.draw_rect(Rect2(Vector2(r.position.x, yy), Vector2(r.size.x, 2.0)), Color(2.5, 0.4, 2.5, 0.8 * (1.0 - k)))
+		"slash":
+			var x_end := r.size.x * minf(1.0, k / 0.35)
+			var a := 1.0 if k < 0.35 else maxf(0.0, 1.0 - (k - 0.35) / 0.3)
+			view.draw_line(r.position + Vector2(0, r.size.y * 0.5 + 3), r.position + Vector2(x_end, r.size.y * 0.5 - 3), Color(4, 4, 4, a), 3.0)
+		"ink":
+			view.draw_rect(r, Color(3, 3, 3, 0.6 * (1.0 - k)) if k < 0.15 else Color(0, 0, 0, 0.4 * (1.0 - k)))
+		"puff":
+			view.draw_rect(r, Color(1.5, 1.5, 1.6, 0.25 * (1.0 - k)))
+		"warp":
+			view.draw_rect(Rect2(r.position + Vector2(0, r.size.y * 0.5 - 1.5), Vector2(r.size.x, 3.0)), Color(2.5, 2.5, 3.5, 1.0 - k))
+		"pop":
+			view.draw_rect(r, Color(0.8, 1.8, 2.0, 0.2 * (1.0 - k)))
+		_:
+			var fc: Color = Color(1, 1, 1).lerp(ac, 0.3)
+			view.draw_rect(Rect2(r.position + Vector2(0, r.size.y * k * 0.4), Vector2(r.size.x, r.size.y * (1.0 - k * 0.8))), Color(fc.r * 3.0, fc.g * 3.0, fc.b * 3.0, 0.9 * (1.0 - k)))
 
 
 func _draw_mini(t: String, center: Vector2, sz: float, alpha: float) -> void:
@@ -1371,10 +1447,15 @@ func _draw_amb() -> void:
 			_: amb.draw_circle(mo.pos, s * (0.8 + 0.2 * sin(mo.prog * 20.0 + mo.phase)), hc)
 
 
-func _gem_image(c: Color, s: int) -> Image:
+func _hash2(a: float, b: float) -> float:
+	return fposmod(sin(a * 12.9898 + b * 78.233) * 43758.5453, 1.0)
+
+
+func _gem_image(c: Color, s: int, style := "gem") -> Image:
+	# un material distinto por estilo: gema, mate, obsidiana, neón, laca, viñeta, nube, cristal o medusa
 	var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+	var rad: float = {"matte": 0.2, "neon": 0.12, "lacquer": 0.08, "cel": 0.1, "cloud": 0.36, "crystal": 0.06, "jelly": 0.3}.get(style, 0.14)
 	var b := 0.13
-	var rad := 0.14
 	for y in s:
 		for x in s:
 			var u := (x + 0.5) / s
@@ -1386,46 +1467,128 @@ func _gem_image(c: Color, s: int) -> Image:
 			if alpha <= 0.0:
 				continue
 			var col: Color
-			if u > b and u < 1.0 - b and v > b and v < 1.0 - b:
-				# cara: degradado radial con faceta y brillo
-				var d := Vector2(u - 0.36, v - 0.32).length() / 0.62
-				if d < 0.45:
-					col = c.lightened(0.45).lerp(c, d / 0.45)
-				else:
-					col = c.lerp(c.darkened(0.32), clampf((d - 0.45) / 0.55, 0.0, 1.0))
-				if u > 0.5 and v > 0.5 and u + v > 1.5:
-					col = col.darkened(0.12)
-				var lim := 0.42 - 0.08 * u
-				if v < lim:
-					col = col.lerp(Color.WHITE, 0.55 * (1.0 - (v - b) / (lim - b)))
-				if minf(minf(u - b, 1.0 - b - u), minf(v - b, 1.0 - b - v)) < 0.018:
-					col = col.lightened(0.2)
-			else:
-				# biseles: el lado más cercano decide la luz
-				var m := minf(minf(u, 1.0 - u), minf(v, 1.0 - v))
-				if m == v:
-					col = c.lightened(0.55)
-				elif m == u:
-					col = c.lightened(0.22)
-				elif m == 1.0 - u:
-					col = c.darkened(0.35)
-				else:
-					col = c.darkened(0.6)
-			var spd := Vector2(u - 0.27, v - 0.23).length()
-			if spd < 0.17:
-				col = col.lerp(Color.WHITE, 0.95 * pow(1.0 - spd / 0.17, 2.0))
-			if sd > -0.03:
-				col = col.darkened(0.45)
+			var dx := u - 0.5
+			var dy := v - 0.5
+			match style:
+				"matte":
+					# papel suave: degradado de luz cálida y grano
+					col = c.lerp(Color.WHITE, 0.18 * (1.0 - v)).darkened(0.18 * v)
+					if sd > -0.07:
+						col = col.darkened(0.14)
+					col = col.lightened(0.12 * exp(-(pow(u - 0.32, 2.0) + pow(v - 0.28, 2.0)) * 30.0))
+					col = col.lightened((_hash2(x, y) - 0.5) * 0.06)
+				"obsidian":
+					# roca negra con grietas que brillan del color de la pieza
+					col = Color(0.07, 0.06, 0.09).lerp(c, 0.16).lightened(0.12 * (1.0 - v))
+					var crack := absf(sin(u * 11.0 + sin(v * 7.0) * 2.0) * sin(v * 9.0 + sin(u * 5.0) * 1.5))
+					if crack < 0.07:
+						col = c.lightened(0.35)
+					elif crack < 0.14:
+						col = col.lerp(c, 0.5)
+					if sd > -0.05:
+						col = col.lerp(c, 0.55)
+					if v < 0.2:
+						col = col.lerp(Color.WHITE, 0.18 * (1.0 - v / 0.2))
+				"neon":
+					# tubo de neón: interior oscuro, borde brillante y una línea interior
+					col = c.darkened(0.82)
+					if sd > -0.075:
+						col = c.lightened(0.35)
+					elif absf(sd + 0.16) < 0.018:
+						col = c.darkened(0.15)
+					elif absf(dx) < 0.012 or absf(dy) < 0.012:
+						col = col.lerp(c, 0.25)
+				"lacquer":
+					# laca con veta de madera y marco dorado
+					col = c.darkened(0.1 * v).darkened(0.07 * (0.5 + 0.5 * sin(v * 42.0 + sin(u * 6.0) * 3.0)))
+					if v > 0.1 and v < 0.32:
+						col = col.lerp(Color.WHITE, 0.3 * (1.0 - (v - 0.1) / 0.22))
+					if sd > -0.075:
+						col = Color("d8b25a").lightened(0.25 * (1.0 - v)).darkened(0.2 * v)
+					elif sd > -0.095:
+						col = col.darkened(0.45)
+				"cel":
+					# dibujo de manga: color plano, sombra con trama, brillo duro y contorno negro
+					col = c
+					if u + v > 1.25:
+						col = c.darkened(0.22)
+						if (Vector2(fposmod(u * 7.0, 1.0), fposmod(v * 7.0, 1.0)) - Vector2(0.5, 0.5)).length() < 0.2:
+							col = c.darkened(0.45)
+					if u > 0.17 and u < 0.42 and v > 0.15 and v < 0.24:
+						col = Color.WHITE
+					if sd > -0.085:
+						col = Color(0.05, 0.04, 0.06)
+				"cloud":
+					# nube esponjosa: blanca por arriba, sombra suave abajo
+					col = c.lerp(Color.WHITE, 0.3 + 0.35 * (1.0 - v)).darkened(0.12 * v)
+					col = col.lightened(0.05 * sin(u * 13.0) * sin(v * 13.0))
+					if sd > -0.05:
+						col = col.lerp(Color.WHITE, 0.35)
+				"crystal":
+					# cristal tallado: mesa central, cuatro facetas y destellos
+					if maxf(absf(dx), absf(dy)) < 0.2:
+						col = c.lightened(0.3 - 0.4 * (dx + dy))
+					elif absf(dx) > absf(dy):
+						col = c.lightened(0.12) if dx < 0.0 else c.darkened(0.3)
+					else:
+						col = c.lightened(0.45) if dy < 0.0 else c.darkened(0.5)
+					if absf(absf(dx) - absf(dy)) < 0.012 and maxf(absf(dx), absf(dy)) > 0.2:
+						col = col.lightened(0.4)
+					if _hash2(x, y) > 0.985:
+						col = Color.WHITE
+				"jelly":
+					# medusa translúcida: núcleo luminoso, borde brillante y burbujas
+					var d := Vector2(dx, dy).length()
+					col = c.darkened(0.25).lerp(c.lightened(0.55), clampf(1.0 - d * 2.3, 0.0, 1.0) * 0.75)
+					alpha *= 0.82
+					for bub in [[0.32, 0.36, 0.06], [0.64, 0.62, 0.04], [0.6, 0.3, 0.03]]:
+						var bd := (Vector2(u, v) - Vector2(bub[0], bub[1])).length()
+						if absf(bd - bub[2]) < 0.012:
+							col = col.lightened(0.5)
+					if sd > -0.045:
+						col = c.lightened(0.6)
+						alpha = clampf(-sd * s + 0.5, 0.0, 1.0)
+				_:
+					if u > b and u < 1.0 - b and v > b and v < 1.0 - b:
+						# cara: degradado radial con faceta y brillo
+						var dd := Vector2(u - 0.36, v - 0.32).length() / 0.62
+						if dd < 0.45:
+							col = c.lightened(0.45).lerp(c, dd / 0.45)
+						else:
+							col = c.lerp(c.darkened(0.32), clampf((dd - 0.45) / 0.55, 0.0, 1.0))
+						if u > 0.5 and v > 0.5 and u + v > 1.5:
+							col = col.darkened(0.12)
+						var lim := 0.42 - 0.08 * u
+						if v < lim:
+							col = col.lerp(Color.WHITE, 0.55 * (1.0 - (v - b) / (lim - b)))
+						if minf(minf(u - b, 1.0 - b - u), minf(v - b, 1.0 - b - v)) < 0.018:
+							col = col.lightened(0.2)
+					else:
+						# biseles: el lado más cercano decide la luz
+						var m := minf(minf(u, 1.0 - u), minf(v, 1.0 - v))
+						if m == v:
+							col = c.lightened(0.55)
+						elif m == u:
+							col = c.lightened(0.22)
+						elif m == 1.0 - u:
+							col = c.darkened(0.35)
+						else:
+							col = c.darkened(0.6)
+			if style in ["gem", "crystal", "lacquer", "obsidian"]:
+				var spd := Vector2(u - 0.27, v - 0.23).length()
+				if spd < 0.17:
+					col = col.lerp(Color.WHITE, 0.95 * pow(1.0 - spd / 0.17, 2.0))
+			if style in ["gem", "matte", "crystal", "cloud"] and sd > -0.03:
+				col = col.darkened(0.45 if style != "cloud" else 0.12)
 			col.a = alpha
 			img.set_pixel(x, y, col)
 	img.generate_mipmaps()
 	return img
 
-
 func _theme_images(i: int) -> Dictionary:
 	var out := {}
 	for k in TYPES.size():
-		out[TYPES[k]] = _gem_image(Color(THEMES[i]["gems"][k]), 96)
+		out[TYPES[k]] = _gem_image(Color(THEMES[i]["gems"][k]), 96, THEMES[i]["block"])
 	return out
 
 

@@ -38,16 +38,16 @@ jobs:
       - name: Export
         run: |
           mkdir -p build
-          godot --headless --export-release "Windows Desktop" build/Lithos.exe
-          test -f build/Lithos.exe
+          godot --headless --export-release "Windows Desktop" build/JoanBlocks.exe
+          test -f build/JoanBlocks.exe
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Lithos-Windows
-          path: build/Lithos.exe
+          name: JoanBlocks-Windows
+          path: build/JoanBlocks.exe
 
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/Lithos.exe
+          files: build/JoanBlocks.exe

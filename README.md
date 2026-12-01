@@ -1,10 +1,10 @@
-# Lithos
+# JoanBlocks
 
 Puzzle de gemas que caen, hecho con **Godot 4.7**. Encaja las piezas, completa líneas y aguanta la velocidad.
 
 ## Jugar
 
-- **Descargar:** en la pestaña *Releases* está `Lithos.exe` para Windows (no necesita instalación).
+- **Descargar:** en la pestaña *Releases* está `JoanBlocks.exe` para Windows (no necesita instalación).
 - **Desde el código:** abre esta carpeta con Godot 4.7 y pulsa F5.
 
 ## Qué tiene
@@ -51,4 +51,4 @@ Puzzle de gemas que caen, hecho con **Godot 4.7**. Encaja las piezas, completa l
 
 ## Compilar
 
-Cada push a `main` genera `Lithos.exe` con GitHub Actions (artefacto descargable). Al subir una etiqueta `v*` se publica en *Releases*.
+Cada push a `main` genera `JoanBlocks.exe` con GitHub Actions (artefacto descargable). Al subir una etiqueta `v*` se publica en *Releases*.

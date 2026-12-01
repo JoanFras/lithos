@@ -1,5 +1,5 @@
 extends Node2D
-## Lithos: puzzle de gemas que caen. Todo el juego vive en este script.
+## JoanBlocks: puzzle de gemas que caen. Todo el juego vive en este script.
 
 const COLS := 10
 const ROWS := 22
@@ -12,7 +12,7 @@ const SCENE_SECS := 40.0
 const FADE_SECS := 3.5
 const SR := 22050
 const ASR := 16000
-const SAVE_PATH := "user://lithos.cfg"
+const SAVE_PATH := "user://joanblocks.cfg"
 const MOTES := 70
 
 const SHAPES := {
@@ -385,7 +385,7 @@ func _intro() -> void:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.custom_minimum_size = Vector2(120, 120)
 	v.add_child(icon)
-	var title := _label("LITHOS", 76, Color(0.92, 0.96, 1.0), v)
+	var title := _label("JOANBLOCKS", 76, Color(0.92, 0.96, 1.0), v)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var sub := _label(_t("PUZZLE DE GEMAS"), 15, THEMES[scene_a]["accent"], v)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1676,7 +1676,7 @@ func _label(text: String, size: int, color := Color(0.93, 0.95, 1.0), parent: No
 
 func _build_ui() -> void:
 	var mute_col := Color(0.6, 0.66, 0.78)
-	ui["brand"] = _label("LITHOS", 30, Color(1.05, 1.2, 1.5))
+	ui["brand"] = _label("JOANBLOCKS", 30, Color(1.05, 1.2, 1.5))
 	ui["lbl_hold"] = _label("RESERVA", 13, mute_col)
 	ui["lbl_next"] = _label("SIGUIENTES", 13, mute_col)
 	ui["lbl_help"] = _label("CONTROLES", 13, mute_col)
@@ -1820,7 +1820,7 @@ func _build_overlay() -> void:
 
 func _show_overlay(mode: String) -> void:
 	var t: Array = {
-		"menu": ["PUZZLE DE GEMAS", "LITHOS", _t("Encaja las gemas que caen, completa líneas y aguanta la velocidad."), "JUGAR", "o pulsa Intro"],
+		"menu": ["PUZZLE DE GEMAS", "JOANBLOCKS", _t("Encaja las gemas que caen, completa líneas y aguanta la velocidad."), "JUGAR", "o pulsa Intro"],
 		"paused": ["EN PAUSA", "PAUSA", _t("Respira. El pozo te espera."), "CONTINUAR", _t("o pulsa %s") % _key_name("pause")],
 		"over": ["FIN DE LA PARTIDA", "GAME OVER", _run_summary(), "REINTENTAR", "o pulsa Intro"],
 		"record": ["¡NUEVO RÉCORD!", "¡RÉCORD!", _run_summary(), "OTRA VEZ", "o pulsa Intro"],
@@ -1828,6 +1828,7 @@ func _show_overlay(mode: String) -> void:
 	ui["ov_mode"] = mode
 	ui["ov_eyebrow"].text = _t(t[0])
 	ui["ov_title"].text = _t(t[1])
+	ui["ov_title"].label_settings.font_size = 64 if String(t[1]).length() <= 9 else 46
 	ui["ov_text"].text = t[2]
 	ui["ov_btn"].text = _t(t[3])
 	ui["ov_hint"].text = _t(t[4])

@@ -4,7 +4,8 @@ Puzzle de gemas que caen, hecho con **Godot 4.7**. Encaja las piezas, completa l
 
 ## Jugar
 
-- **Descargar:** en la pestaña *Releases* está `JoanBlocks.exe` para Windows (no necesita instalación).
+- **Windows:** en la pestaña *Releases* descarga `JoanBlocks.exe` y ábrelo (no necesita instalación).
+- **Mac (Intel y Apple Silicon):** descarga `JoanBlocks-macOS.zip`, descomprímelo y arrastra `JoanBlocks.app` a Aplicaciones. Como la app no está notarizada por Apple, la primera vez macOS la bloquea: haz clic derecho sobre ella → *Abrir* → *Abrir*. Si dice que "está dañada", ejecuta en Terminal `xattr -cr /Applications/JoanBlocks.app` y vuelve a abrirla.
 - **Desde el código:** abre esta carpeta con Godot 4.7 y pulsa F5.
 
 ## Qué tiene
@@ -53,4 +54,4 @@ Puzzle de gemas que caen, hecho con **Godot 4.7**. Encaja las piezas, completa l
 
 ## Compilar
 
-Cada push a `main` genera `JoanBlocks.exe` con GitHub Actions (artefacto descargable). Al subir una etiqueta `v*` se publica en *Releases*.
+Cada push a `main` genera `JoanBlocks.exe` y `JoanBlocks-macOS.zip` con GitHub Actions (artefacto descargable). Al subir una etiqueta `v*` se publica en *Releases*.
